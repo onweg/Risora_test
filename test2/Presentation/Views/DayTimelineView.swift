@@ -5,113 +5,34 @@
 
 import SwiftUI
 
-private let startHour = 6
-private let endHour = 24
-private let hourHeight: CGFloat = 56
-private let timelineWidth: CGFloat = 44
-
-/// Элемент с временным окном для расчёта наложений.
-private struct TimedItem {
-    let item: (habit: HabitModel, isCompleted: Bool, completionCount: Int, weeklyCompletionCount: Int, canEdit: Bool, weeklyCompletionDates: [Date])
-    let startMin: Int
-    let endMin: Int
+private enum ListPage: Int, CaseIterable, Hashable {
+    case habits = 0
+    case tasks = 1
+    var title: String { self == .habits ? "Привычки" : "Задачи" }
 }
 
-/// Группа наложившихся блоков и назначенные колонки для отрисовки.
-private struct OverlapGroup {
-    let indices: [Int]           // индексы в timedItems
-    let columnForIndex: [Int: Int] // индекс -> колонка (0, 1, 2...)
-}
-
-/// Один день в виде таймлайна: сетка по часам и блоки привычек/задач по времени.
+/// Под календарём — список привычек и задач; свайп влево/вправо переключает «Привычки» ↔ «Задачи».
 struct DayTimelineView: View {
     let date: Date
     let dayLabel: String
     let items: [(habit: HabitModel, isCompleted: Bool, completionCount: Int, weeklyCompletionCount: Int, canEdit: Bool, weeklyCompletionDates: [Date])]
     let themeName: (UUID?) -> String?
     let themeColor: (UUID?) -> Color?
+    var commentForHabit: (UUID) -> String? = { _ in nil }
     let onToggle: (UUID, Date) -> Void
     var onEditHabit: (HabitModel) -> Void = { _ in }
     var onDeleteHabit: (UUID, String) -> Void = { _, _ in }
 
-    private let calendar = Calendar.current
-    private var isToday: Bool { calendar.isDateInToday(date) }
-    
-    private var currentTimeMinutes: Int? {
-        guard isToday else { return nil }
-        let now = Date()
-        return calendar.component(.hour, from: now) * 60 + calendar.component(.minute, from: now)
+    @State private var selectedPage: ListPage = .habits
+
+    private var habits: [(habit: HabitModel, isCompleted: Bool, completionCount: Int, weeklyCompletionCount: Int, canEdit: Bool, weeklyCompletionDates: [Date])] {
+        items.filter { !$0.habit.isTask }
     }
-    
-    private var totalTimelineHeight: CGFloat {
-        CGFloat((endHour - startHour) * 60) / 60.0 * hourHeight
+
+    private var tasks: [(habit: HabitModel, isCompleted: Bool, completionCount: Int, weeklyCompletionCount: Int, canEdit: Bool, weeklyCompletionDates: [Date])] {
+        items.filter { $0.habit.isTask }
     }
-    
-    /// Только элементы с временным окном.
-    private var timedItems: [TimedItem] {
-        items.compactMap { item in
-            guard item.habit.hasAllowedTimeWindow,
-                  let sh = item.habit.allowedStartHour, let sm = item.habit.allowedStartMinute,
-                  let eh = item.habit.allowedEndHour, let em = item.habit.allowedEndMinute else { return nil }
-            return TimedItem(
-                item: item,
-                startMin: sh * 60 + sm,
-                endMin: eh * 60 + em
-            )
-        }
-    }
-    
-    /// Группы наложений: два элемента в одной группе, если их интервалы пересекаются (транзитивно).
-    private var overlapGroups: [OverlapGroup] {
-        let timed = timedItems
-        guard !timed.isEmpty else { return [] }
-        func overlaps(_ a: TimedItem, _ b: TimedItem) -> Bool {
-            a.startMin < b.endMin && b.startMin < a.endMin
-        }
-        var parent: [Int] = (0..<timed.count).map { $0 }
-        func find(_ i: Int) -> Int {
-            if parent[i] != i { parent[i] = find(parent[i]) }
-            return parent[i]
-        }
-        func union(_ i: Int, _ j: Int) {
-            let pi = find(i), pj = find(j)
-            if pi != pj { parent[pi] = pj }
-        }
-        for i in 0..<timed.count {
-            for j in (i+1)..<timed.count where overlaps(timed[i], timed[j]) {
-                union(i, j)
-            }
-        }
-        var groups: [Int: [Int]] = [:]
-        for i in 0..<timed.count {
-            let p = find(i)
-            groups[p, default: []].append(i)
-        }
-        return groups.values.map { indices in
-            let sorted = indices.sorted { timed[$0].startMin < timed[$1].startMin }
-            var columnForIndex: [Int: Int] = [:]
-            var columnLastEnd: [Int: Int] = [:]
-            for idx in sorted {
-                let start = timed[idx].startMin, end = timed[idx].endMin
-                var col = 0
-                while columnLastEnd[col, default: 0] > start { col += 1 }
-                columnForIndex[idx] = col
-                columnLastEnd[col] = end
-            }
-            return OverlapGroup(indices: sorted, columnForIndex: columnForIndex)
-        }
-    }
-    
-    /// Для каждого индекса в timedItems — к какой группе относится и какая колонка (и всего колонок в группе).
-    private func columnInfo(for timedIndex: Int) -> (column: Int, total: Int)? {
-        for group in overlapGroups {
-            if let col = group.columnForIndex[timedIndex] {
-                return (col, group.indices.count)
-            }
-        }
-        return nil
-    }
-    
+
     var body: some View {
         VStack(spacing: 0) {
             Text(dayLabel)
@@ -119,148 +40,144 @@ struct DayTimelineView: View {
                 .foregroundColor(.primary)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 10)
-            
-            ScrollViewReader { proxy in
-                ScrollView(.vertical, showsIndicators: true) {
-                    ZStack(alignment: .topLeading) {
-                        HStack(alignment: .top, spacing: 0) {
-                            VStack(spacing: 0) {
-                                ForEach(startHour..<endHour, id: \.self) { hour in
-                                    Text(String(format: "%d:00", hour))
-                                        .font(.caption2)
-                                        .foregroundColor(.secondary)
-                                        .frame(width: timelineWidth - 8, height: hourHeight, alignment: .topTrailing)
-                                        .id(hour)
-                                }
-                            }
-                            .frame(width: timelineWidth, alignment: .trailing)
-                            
-                            Rectangle()
-                                .fill(Color.secondary.opacity(0.2))
-                                .frame(width: 1)
-                                .frame(height: totalTimelineHeight)
-                            
-                            GeometryReader { blockGeo in
-                                let blockAreaWidth = max(1, blockGeo.size.width - 8)
-                                ZStack(alignment: .topLeading) {
-                                    ForEach(Array(timedItems.enumerated()), id: \.element.item.habit.id) { idx, timed in
-                                        let y = minutesToY(timed.startMin)
-                                        let h = max(28, minutesToY(timed.endMin) - y)
-                                        let colInfo = columnInfo(for: idx)
-                                        let (col, total) = colInfo ?? (0, 1)
-                                        let totalCols = max(1, total)
-                                        let colWidth = blockAreaWidth / CGFloat(totalCols)
-                                        
-                                        HabitTimelineBlock(
-                                            habit: timed.item.habit,
-                                            isCompleted: timed.item.isCompleted,
-                                            themeName: themeName(timed.item.habit.themeId),
-                                            themeColor: themeColor(timed.item.habit.themeId),
-                                            isTask: timed.item.habit.isTask,
-                                            onTap: { onToggle(timed.item.habit.id, date) },
-                                            onEdit: { onEditHabit(timed.item.habit) },
-                                            onDelete: { onDeleteHabit(timed.item.habit.id, timed.item.habit.name) }
-                                        )
-                                        .frame(width: colWidth - 4, height: h)
-                                        .frame(maxWidth: .infinity, alignment: .leading)
-                                        .offset(x: 8 + CGFloat(col) * colWidth + 2, y: y)
-                                    }
-                                    
-                                    if let nowMin = currentTimeMinutes, nowMin >= startHour * 60, nowMin < endHour * 60 {
-                                        let y = minutesToY(nowMin)
-                                        HStack(spacing: 6) {
-                                            Circle()
-                                                .fill(Color.red)
-                                                .frame(width: 10, height: 10)
-                                            Rectangle()
-                                                .fill(Color.red.opacity(0.8))
-                                                .frame(height: 2)
-                                        }
-                                        .frame(maxWidth: .infinity, alignment: .leading)
-                                        .offset(y: y - 5)
-                                    }
-                                }
-                            }
-                            .frame(height: totalTimelineHeight)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.leading, 8)
-                        }
-                        .frame(height: totalTimelineHeight)
+
+            // Переключатель: Привычки | Задачи (тап или свайп)
+            HStack(spacing: 0) {
+                ForEach([ListPage.habits, ListPage.tasks], id: \.rawValue) { page in
+                    Button {
+                        withAnimation(.easeInOut(duration: 0.2)) { selectedPage = page }
+                    } label: {
+                        Text(page.title)
+                            .font(.subheadline.weight(selectedPage == page ? .semibold : .regular))
+                            .foregroundColor(selectedPage == page ? .primary : .secondary)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 8)
                     }
-                    .padding(.bottom, 40)
+                    .buttonStyle(.plain)
                 }
-                .onAppear {
-                    if isToday, let nowMin = currentTimeMinutes {
-                        let hour = nowMin / 60
-                        if hour >= startHour && hour < endHour {
-                            proxy.scrollTo(hour, anchor: .center)
-                        }
+            }
+            .background(Color(uiColor: .secondarySystemGroupedBackground))
+            .cornerRadius(8)
+            .padding(.horizontal, 16)
+            .padding(.bottom, 8)
+
+            TabView(selection: $selectedPage) {
+                listPage(items: habits)
+                    .tag(ListPage.habits)
+                listPage(items: tasks)
+                    .tag(ListPage.tasks)
+            }
+            .tabViewStyle(.page(indexDisplayMode: .never))
+        }
+        .background(Color(uiColor: .systemGroupedBackground))
+    }
+
+    private func listPage(
+        items: [(habit: HabitModel, isCompleted: Bool, completionCount: Int, weeklyCompletionCount: Int, canEdit: Bool, weeklyCompletionDates: [Date])]
+    ) -> some View {
+        ScrollView(.vertical, showsIndicators: true) {
+            sectionContent(items: items)
+                .padding(.horizontal, 16)
+                .padding(.bottom, 24)
+        }
+    }
+
+    private func sectionContent(
+        items: [(habit: HabitModel, isCompleted: Bool, completionCount: Int, weeklyCompletionCount: Int, canEdit: Bool, weeklyCompletionDates: [Date])]
+    ) -> some View {
+        Group {
+            if items.isEmpty {
+                Text("Нет запланировано")
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 24)
+            } else {
+                VStack(alignment: .leading, spacing: 8) {
+                    ForEach(items, id: \.habit.id) { item in
+                        DayListItemRow(
+                            habit: item.habit,
+                            isCompleted: item.isCompleted,
+                            themeName: themeName(item.habit.themeId),
+                            themeColor: themeColor(item.habit.themeId),
+                            isTask: item.habit.isTask,
+                            commentPreview: commentForHabit(item.habit.id),
+                            onTap: { onToggle(item.habit.id, date) },
+                            onEdit: { onEditHabit(item.habit) },
+                            onDelete: { onDeleteHabit(item.habit.id, item.habit.name) }
+                        )
                     }
                 }
             }
         }
-        .background(Color(uiColor: .systemGroupedBackground))
     }
-    
-    private func minutesToY(_ minutesFromMidnight: Int) -> CGFloat {
-        let startMin = startHour * 60
-        let minutes = minutesFromMidnight - startMin
-        return CGFloat(max(0, minutes)) / 60.0 * hourHeight
-    }
+
 }
 
-/// Один блок на таймлайне (привычка/задача).
-struct HabitTimelineBlock: View {
+/// Одна строка в списке дня: галочка, название, время «с — до», тема/комментарий.
+private struct DayListItemRow: View {
     let habit: HabitModel
     let isCompleted: Bool
     let themeName: String?
     let themeColor: Color?
     let isTask: Bool
+    var commentPreview: String? = nil
     let onTap: () -> Void
     let onEdit: () -> Void
     let onDelete: () -> Void
 
-    private var blockBackground: Color {
-        if let color = themeColor {
-            return color.opacity(0.35)
-        }
-        return isTask ? Color(red: 0.0, green: 0.35, blue: 0.2).opacity(0.35) : Color.blue.opacity(0.15)
+    /// Первая строка комментария (остальное обрезаем для слота).
+    private var commentFirstLine: String? {
+        guard let c = commentPreview, !c.isEmpty else { return nil }
+        let first = c.split(separator: "\n", maxSplits: 1, omittingEmptySubsequences: false).first.map(String.init)?
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        return first?.isEmpty == false ? first : nil
+    }
+
+    private var subtitle: String {
+        var parts: [String] = []
+        if let time = habit.allowedTimeWindowString { parts.append(time) }
+        if let travel = habit.travelTimeString { parts.append(travel) }
+        if let t = themeName, !t.isEmpty { parts.append(t) }
+        if let c = commentFirstLine { parts.append(c) }
+        return parts.joined(separator: " · ")
     }
 
     var body: some View {
-        Button(action: onTap) {
-            HStack(spacing: 6) {
+        HStack(alignment: .center, spacing: 12) {
+            // Кружок слева: тап = отметить выполненным / снять
+            Button(action: onTap) {
                 Image(systemName: isCompleted ? "checkmark.circle.fill" : "circle")
-                    .font(.body)
+                    .font(.title3)
                     .foregroundColor(isCompleted ? .green : .secondary)
+            }
+            .buttonStyle(.plain)
+
+            // Вся область справа от кружка: тап по всему квадратику = открыть редактирование
+            Button(action: onEdit) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(habit.name)
-                        .font(.subheadline.weight(.medium))
-                        .lineLimit(1)
+                        .font(.body.weight(.medium))
                         .foregroundColor(.primary)
-                    if let theme = themeName, !theme.isEmpty {
-                        Text(theme)
-                            .font(.caption2)
+                        .multilineTextAlignment(.leading)
+                    if !subtitle.isEmpty {
+                        Text(subtitle)
+                            .font(.caption)
                             .foregroundColor(.secondary)
-                    }
-                    if !isTask {
-                        Text("XP: \(habit.xpValue)")
-                            .font(.caption2)
-                            .foregroundColor(.secondary)
+                            .lineLimit(1)
+                            .truncationMode(.tail)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
             }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 6)
-            .background(blockBackground)
-            .cornerRadius(8)
-            .overlay(
-                RoundedRectangle(cornerRadius: 8)
-                    .stroke(isCompleted ? Color.green.opacity(0.6) : Color.clear, lineWidth: 2)
-            )
+            .buttonStyle(.plain)
+            .frame(maxWidth: .infinity, minHeight: 44)
         }
-        .buttonStyle(.plain)
+        .padding(.vertical, 10)
+        .padding(.horizontal, 12)
+        .background(backgroundColor)
+        .cornerRadius(10)
         .contextMenu {
             Button {
                 onEdit()
@@ -273,5 +190,12 @@ struct HabitTimelineBlock: View {
                 Label("Удалить", systemImage: "trash")
             }
         }
+    }
+
+    private var backgroundColor: Color {
+        if let color = themeColor {
+            return color.opacity(0.2)
+        }
+        return isTask ? Color(red: 0.0, green: 0.35, blue: 0.2).opacity(0.2) : Color.blue.opacity(0.12)
     }
 }

@@ -36,6 +36,10 @@ class DependencyContainer {
         ThemeRepository(context: context)
     }()
     
+    lazy var habitCommentRepository: HabitCommentRepositoryProtocol = {
+        HabitCommentRepository(context: context)
+    }()
+    
     lazy var gameAttemptRepository: GameAttemptRepositoryProtocol = {
         GameAttemptRepository(context: context)
     }()
@@ -122,6 +126,10 @@ class DependencyContainer {
         )
     }()
     
+    lazy var getMonthPeriodStatsUseCase: GetMonthPeriodStatsUseCaseProtocol = {
+        GetMonthPeriodStatsUseCase(habitRepository: habitRepository)
+    }()
+    
     lazy var processAllMissedWeeksUseCase: ProcessAllMissedWeeksUseCaseProtocol = {
         ProcessAllMissedWeeksUseCase(
             processWeekEndUseCase: processWeekEndUseCase,
@@ -151,7 +159,8 @@ class DependencyContainer {
             habitRepository: habitRepository,
             themeRepository: themeRepository,
             gameStateRepository: gameStateRepository,
-            processAllMissedWeeksUseCase: processAllMissedWeeksUseCase
+            processAllMissedWeeksUseCase: processAllMissedWeeksUseCase,
+            habitCommentRepository: habitCommentRepository
         )
     }
     
@@ -169,8 +178,12 @@ class DependencyContainer {
         )
     }
     
+    func makeMonthlyStatsViewModel() -> MonthlyStatsViewModel {
+        MonthlyStatsViewModel(getMonthPeriodStatsUseCase: getMonthPeriodStatsUseCase)
+    }
+    
     func makeAddHabitViewModel(editingHabit: HabitModel? = nil) -> AddHabitViewModel {
-        AddHabitViewModel(habitRepository: habitRepository, themeRepository: themeRepository, editingHabit: editingHabit)
+        AddHabitViewModel(habitRepository: habitRepository, themeRepository: themeRepository, habitCommentRepository: habitCommentRepository, editingHabit: editingHabit)
     }
     
     func makeGoalsViewModel() -> GoalsViewModel {

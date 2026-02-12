@@ -42,6 +42,12 @@ struct HabitModel: Identifiable {
     /// Час окончания окна выполнения (0–23). nil = без ограничения.
     let allowedEndHour: Int?
     let allowedEndMinute: Int?
+    /// Планируемая длительность в минутах (для высоты слота на таймлайне). nil = использовать окно (конец − начало).
+    let durationMinutes: Int?
+    /// Время на дорогу в минутах (0 или nil = не задано). Показывается в слоте; напоминание «за X мин» считается до выхода (начало − дорога).
+    let travelTimeMinutes: Int?
+    /// Напомнить за столько минут до (выхода, если есть дорога; иначе до начала). Варианты: 5, 10, 15, 30, 60, 120. nil = без такого напоминания.
+    let reminderBeforeMinutes: Int?
     
     init(
         id: UUID = UUID(),
@@ -67,7 +73,10 @@ struct HabitModel: Identifiable {
         allowedStartHour: Int? = nil,
         allowedStartMinute: Int? = nil,
         allowedEndHour: Int? = nil,
-        allowedEndMinute: Int? = nil
+        allowedEndMinute: Int? = nil,
+        durationMinutes: Int? = nil,
+        travelTimeMinutes: Int? = nil,
+        reminderBeforeMinutes: Int? = nil
     ) {
         self.id = id
         self.name = name
@@ -93,6 +102,9 @@ struct HabitModel: Identifiable {
         self.allowedStartMinute = allowedStartMinute
         self.allowedEndHour = allowedEndHour
         self.allowedEndMinute = allowedEndMinute
+        self.durationMinutes = durationMinutes
+        self.travelTimeMinutes = travelTimeMinutes
+        self.reminderBeforeMinutes = reminderBeforeMinutes
     }
     
     /// Задано ли окно времени выполнения (с — по).
@@ -109,11 +121,33 @@ struct HabitModel: Identifiable {
         return "\(f(allowedStartHour!, allowedStartMinute!)) – \(f(allowedEndHour!, allowedEndMinute!))"
     }
     
+    /// Длительность слота в минутах: durationMinutes если задано, иначе (конец окна − начало).
+    var effectiveDurationMinutes: Int? {
+        guard hasAllowedTimeWindow,
+              let sh = allowedStartHour, let sm = allowedStartMinute,
+              let eh = allowedEndHour, let em = allowedEndMinute else { return nil }
+        if let d = durationMinutes, d > 0 { return d }
+        let start = sh * 60 + sm
+        let end = eh * 60 + em
+        return max(1, end - start)
+    }
+    
     /// Есть ли напоминание (задано время).
     var hasNotification: Bool {
         guard let h = notificationHour, h >= 0, h <= 23 else { return false }
         guard let m = notificationMinute, m >= 0, m <= 59 else { return false }
         return true
+    }
+    
+    /// Варианты «напомнить за X минут» (до выхода или до начала).
+    static let reminderBeforeOptions: [Int] = [5, 10, 15, 30, 60, 120]
+    /// Варианты для «В дороге» и «Напоминание за»: 0 (не задано для дороги) + те же значения.
+    static let travelTimeOptions: [Int] = [0, 5, 10, 15, 30, 60, 120]
+    
+    /// Строка для слота: «В дороге: 30 мин» или nil.
+    var travelTimeString: String? {
+        guard let t = travelTimeMinutes, t > 0 else { return nil }
+        return "В дороге: \(t) мин"
     }
 }
 

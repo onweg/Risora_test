@@ -25,6 +25,10 @@ protocol HabitRepositoryProtocol {
     func isHabitCompleted(_ habitId: UUID, date: Date) -> Bool
     func getCompletionCountForDate(_ habitId: UUID, date: Date) -> Int
     func getCompletionDatesForWeek(habitId: UUID, weekStartDate: Date) -> [Date] // Возвращает даты выполнения за неделю
+    /// Общее число выполнений (все привычки, не задачи) за период [from, to] включительно для активной попытки.
+    func getTotalCompletionsCount(from: Date, to: Date) -> Int
+    /// Число выполнений одной привычки за период [from, to] включительно.
+    func getCompletionsCountForPeriod(habitId: UUID, from: Date, to: Date) -> Int
     func markHabitAsDeletedFromDate(_ habitId: UUID, fromDate: Date) throws // Помечает привычку как удаленную с определенной даты
     func getHabitDeletedFromDate(habitId: UUID) -> Date? // Возвращает дату удаления привычки (если есть)
     func updateHabitOrder(habitIds: [UUID]) throws // Обновляет порядок привычек
@@ -145,6 +149,9 @@ class HabitRepository: HabitRepositoryProtocol {
         habitEntity.allowedEndHour = Int16(habit.allowedEndHour ?? -1)
         habitEntity.allowedEndMinute = Int16(habit.allowedEndMinute ?? -1)
         habitEntity.setValue(habit.isTask, forKey: "isTask")
+        habitEntity.setValue(Int32(habit.durationMinutes ?? 0), forKey: "durationMinutes")
+        habitEntity.setValue(Int32(habit.travelTimeMinutes ?? 0), forKey: "travelTimeMinutes")
+        habitEntity.setValue(Int32(habit.reminderBeforeMinutes ?? -1), forKey: "reminderBeforeMinutes")
         
         try context.save()
         
@@ -176,6 +183,9 @@ class HabitRepository: HabitRepositoryProtocol {
         entity.allowedEndHour = Int16(habit.allowedEndHour ?? -1)
         entity.allowedEndMinute = Int16(habit.allowedEndMinute ?? -1)
         entity.setValue(habit.isTask, forKey: "isTask")
+        entity.setValue(Int32(habit.durationMinutes ?? 0), forKey: "durationMinutes")
+        entity.setValue(Int32(habit.travelTimeMinutes ?? 0), forKey: "travelTimeMinutes")
+        entity.setValue(Int32(habit.reminderBeforeMinutes ?? -1), forKey: "reminderBeforeMinutes")
         entity.sortOrder = Int32(habit.sortOrder)
         try context.save()
     }
@@ -585,6 +595,76 @@ class HabitRepository: HabitRepositoryProtocol {
         }
     }
     
+    func getTotalCompletionsCount(from startDate: Date, to endDate: Date) -> Int {
+        let calendar = Calendar.current
+        let startOfRange = calendar.startOfDay(for: startDate)
+        guard let endOfRange = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: endDate)) else {
+            return 0
+        }
+        
+        let request: NSFetchRequest<HabitCompletion> = HabitCompletion.fetchRequest()
+        if let activeAttempt = gameAttemptRepository?.getActiveAttempt() {
+            request.predicate = NSPredicate(
+                format: "date >= %@ AND date < %@ AND gameAttempt.id == %@",
+                startOfRange as NSDate,
+                endOfRange as NSDate,
+                activeAttempt.id as CVarArg
+            )
+        } else {
+            request.predicate = NSPredicate(
+                format: "date >= %@ AND date < %@",
+                startOfRange as NSDate,
+                endOfRange as NSDate
+            )
+        }
+        request.includesSubentities = true
+        request.relationshipKeyPathsForPrefetching = ["habit"]
+        
+        do {
+            let completions = try context.fetch(request)
+            return completions.filter { completion in
+                guard let habit = completion.habit else { return false }
+                let isTask = (habit.value(forKey: "isTask") as? NSNumber)?.boolValue ?? false
+                return !isTask
+            }.count
+        } catch {
+            print("Error fetching total completions count: \(error)")
+            return 0
+        }
+    }
+    
+    func getCompletionsCountForPeriod(habitId: UUID, from startDate: Date, to endDate: Date) -> Int {
+        let calendar = Calendar.current
+        let startOfRange = calendar.startOfDay(for: startDate)
+        guard let endOfRange = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: endDate)) else {
+            return 0
+        }
+        let request: NSFetchRequest<HabitCompletion> = HabitCompletion.fetchRequest()
+        if let activeAttempt = gameAttemptRepository?.getActiveAttempt() {
+            request.predicate = NSPredicate(
+                format: "habit.id == %@ AND date >= %@ AND date < %@ AND gameAttempt.id == %@",
+                habitId as CVarArg,
+                startOfRange as NSDate,
+                endOfRange as NSDate,
+                activeAttempt.id as CVarArg
+            )
+        } else {
+            request.predicate = NSPredicate(
+                format: "habit.id == %@ AND date >= %@ AND date < %@",
+                habitId as CVarArg,
+                startOfRange as NSDate,
+                endOfRange as NSDate
+            )
+        }
+        do {
+            let completions = try context.fetch(request)
+            return completions.count
+        } catch {
+            print("Error fetching completions count for period: \(error)")
+            return 0
+        }
+    }
+    
     func markHabitAsDeletedFromDate(_ habitId: UUID, fromDate: Date) throws {
         let request: NSFetchRequest<Habit> = Habit.fetchRequest()
         request.predicate = NSPredicate(format: "id == %@", habitId as CVarArg)
@@ -691,8 +771,23 @@ class HabitRepository: HabitRepositoryProtocol {
             allowedStartHour: optionalHour(habit.allowedStartHour),
             allowedStartMinute: optionalMinute(habit.allowedStartMinute),
             allowedEndHour: optionalHour(habit.allowedEndHour),
-            allowedEndMinute: optionalMinute(habit.allowedEndMinute)
+            allowedEndMinute: optionalMinute(habit.allowedEndMinute),
+            durationMinutes: optionalDuration(habit.value(forKey: "durationMinutes")),
+            travelTimeMinutes: optionalTravelTime(habit.value(forKey: "travelTimeMinutes")),
+            reminderBeforeMinutes: optionalReminderBefore(habit.value(forKey: "reminderBeforeMinutes"))
         )
+    }
+    
+    private func optionalTravelTime(_ value: Any?) -> Int? {
+        guard let n = value as? NSNumber else { return nil }
+        let v = n.intValue
+        return v > 0 ? Int(v) : nil
+    }
+    
+    private func optionalReminderBefore(_ value: Any?) -> Int? {
+        guard let n = value as? NSNumber else { return nil }
+        let v = n.intValue
+        return HabitModel.reminderBeforeOptions.contains(v) ? v : nil
     }
     
     private func optionalHour(_ value: Int16) -> Int? {
@@ -703,6 +798,12 @@ class HabitRepository: HabitRepositoryProtocol {
     private func optionalMinute(_ value: Int16) -> Int? {
         let v = Int(value)
         return (v >= 0 && v <= 59) ? v : nil
+    }
+    
+    private func optionalDuration(_ value: Any?) -> Int? {
+        guard let n = value as? NSNumber else { return nil }
+        let v = n.intValue
+        return v > 0 ? Int(v) : nil
     }
     
     func hardDeleteHabit(_ habitId: UUID) throws {

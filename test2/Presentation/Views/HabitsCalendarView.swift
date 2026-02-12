@@ -201,6 +201,7 @@ struct HabitsCalendarView: View {
                 items: viewModel.habitsForDate(viewModel.selectedDate),
                 themeName: { viewModel.themeName(for: $0) },
                 themeColor: { viewModel.themeColor(for: $0) },
+                commentForHabit: { viewModel.commentForHabit(habitId: $0) },
                 onToggle: { viewModel.toggleHabit($0, date: $1) },
                 onEditHabit: onEditHabit,
                 onDeleteHabit: onDeleteHabit

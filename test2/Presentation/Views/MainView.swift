@@ -9,7 +9,7 @@ import SwiftUI
 
 struct MainView: View {
     @StateObject private var habitsListViewModel: HabitsListViewModel
-    @StateObject private var chartViewModel: LifePointsChartViewModel
+    @StateObject private var monthlyStatsViewModel: MonthlyStatsViewModel
     @StateObject private var goalsViewModel: GoalsViewModel
     
     private let container: DependencyContainer
@@ -18,7 +18,7 @@ struct MainView: View {
     init(container: DependencyContainer) {
         self.container = container
         _habitsListViewModel = StateObject(wrappedValue: container.makeHabitsListViewModel())
-        _chartViewModel = StateObject(wrappedValue: container.makeLifePointsChartViewModel())
+        _monthlyStatsViewModel = StateObject(wrappedValue: container.makeMonthlyStatsViewModel())
         _goalsViewModel = StateObject(wrappedValue: container.makeGoalsViewModel())
     }
     
@@ -30,9 +30,9 @@ struct MainView: View {
                 }
                 .tag(0)
             
-            LifePointsChartView(viewModel: chartViewModel)
+            StatisticsView(viewModel: monthlyStatsViewModel)
                 .tabItem {
-                    Label("График", systemImage: "chart.line.uptrend.xyaxis")
+                    Label("Статистика", systemImage: "percent")
                 }
                 .tag(1)
             
@@ -45,7 +45,7 @@ struct MainView: View {
         .onAppear {
             NotificationService.shared.rescheduleHabitReminders(habits: container.habitRepository.getAllHabitsRaw())
             habitsListViewModel.onHabitToggled = {
-                chartViewModel.refresh()
+                monthlyStatsViewModel.refresh()
             }
         }
     }

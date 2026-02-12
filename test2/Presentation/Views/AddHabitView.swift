@@ -31,6 +31,12 @@ struct AddHabitView: View {
                         .autocorrectionDisabled(false)
                 }
                 
+                Section(header: Text("Комментарий"), footer: Text("Необязательно. Первая строка будет видна в слоте на главном экране.")) {
+                    TextEditor(text: $viewModel.commentText)
+                        .frame(minHeight: 80)
+                        .textInputAutocapitalization(.sentences)
+                }
+                
                 Section(header: Text("Дни недели"), footer: Text("Выберите хотя бы один день. Обязательно.")) {
                     HStack(spacing: 12) {
                         ForEach([1, 2, 3, 4, 5, 6, 7], id: \.self) { day in
@@ -81,19 +87,29 @@ struct AddHabitView: View {
                     }
                 }
                 
-                Section(header: Text("Напоминание (необязательно)"), footer: Text("В это время придёт уведомление.")) {
-                    Toggle("Включить напоминание", isOn: $viewModel.notificationEnabled)
-                    if viewModel.notificationEnabled {
-                        DatePicker("Время", selection: $viewModel.notificationTime, displayedComponents: .hourAndMinute)
+                Section(header: Text("В дороге"), footer: Text("Необязательно. Время на дорогу — в слоте будет видно, сколько заложить. Напоминание «за X мин» будет до выхода (начало минус дорога).")) {
+                    Picker("Время на дороге", selection: $viewModel.travelTimeMinutes) {
+                        ForEach(HabitModel.travelTimeOptions, id: \.self) { min in
+                            Text(min == 0 ? "Не задано" : (min < 60 ? "\(min) мин" : "\(min / 60) ч")).tag(min)
+                        }
                     }
                 }
                 
-                if !viewModel.isTask {
-                    Section(header: Text("Значение XP"), footer: Text("Сколько XP начислять за выполнение привычки.")) {
-                        Stepper("XP: \(viewModel.xpValue)", value: $viewModel.xpValue, in: 1...50)
+                Section(header: Text("Напоминание за"), footer: Text(viewModel.travelTimeMinutes > 0 ? "Уведомление придёт за выбранное время до выхода (начало минус дорога)." : "Уведомление придёт за выбранное время до начала.")) {
+                    Toggle("Включить напоминание", isOn: $viewModel.notificationEnabled)
+                    if viewModel.notificationEnabled {
+                        Picker("За сколько минут", selection: Binding(
+                            get: { viewModel.reminderBeforeMinutes ?? 5 },
+                            set: { viewModel.reminderBeforeMinutes = $0 }
+                        )) {
+                            ForEach(HabitModel.reminderBeforeOptions, id: \.self) { min in
+                                Text(min < 60 ? "\(min) мин" : "\(min / 60) ч").tag(min)
+                            }
+                        }
                     }
                 }
-            }
+                
+                }
             .navigationTitle(viewModel.isEditing ? (viewModel.isTask ? "Редактировать задачу" : "Редактировать привычку") : (viewModel.isTask ? "Новая задача" : "Новая привычка"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

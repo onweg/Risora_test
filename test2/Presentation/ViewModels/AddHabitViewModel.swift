@@ -35,12 +35,19 @@ class AddHabitViewModel: ObservableObject {
     @Published var allowedStartTime: Date = Calendar.current.date(from: DateComponents(hour: 9, minute: 0)) ?? Date()
     @Published var allowedEndTime: Date = Calendar.current.date(from: DateComponents(hour: 21, minute: 0)) ?? Date()
     
-    // Напоминание
+    // Напоминание: «за X минут до выхода» (если есть дорога) или «до начала»
     @Published var notificationEnabled: Bool = false
-    @Published var notificationTime: Date = Calendar.current.date(from: DateComponents(hour: 9, minute: 0)) ?? Date()
+    @Published var reminderBeforeMinutes: Int? = 5  // 5, 10, 15, 30, 60, 120; nil = выкл
+    
+    /// Время на дорогу в минутах (0 = не задано). Если задано — напоминание считается до выхода.
+    @Published var travelTimeMinutes: Int = 0
+    
+    /// Комментарий к привычке/задаче (одна запись, показывается в слоте первой строкой).
+    @Published var commentText: String = ""
     
     private let habitRepository: HabitRepositoryProtocol
     private let themeRepository: ThemeRepositoryProtocol
+    private let habitCommentRepository: HabitCommentRepositoryProtocol
     private var editingHabitId: UUID?
     private var editingCreatedAt: Date?
     private var editingSortOrder: Int = 0
@@ -80,9 +87,10 @@ class AddHabitViewModel: ObservableObject {
         objectWillChange.send()
     }
     
-    nonisolated init(habitRepository: HabitRepositoryProtocol, themeRepository: ThemeRepositoryProtocol, editingHabit: HabitModel? = nil) {
+    nonisolated init(habitRepository: HabitRepositoryProtocol, themeRepository: ThemeRepositoryProtocol, habitCommentRepository: HabitCommentRepositoryProtocol, editingHabit: HabitModel? = nil) {
         self.habitRepository = habitRepository
         self.themeRepository = themeRepository
+        self.habitCommentRepository = habitCommentRepository
         self.editingHabit = editingHabit
         self.editingHabitId = editingHabit?.id
         self.editingCreatedAt = editingHabit?.createdAt
@@ -108,10 +116,14 @@ class AddHabitViewModel: ObservableObject {
         if let eh = h.allowedEndHour, let em = h.allowedEndMinute {
             allowedEndTime = Calendar.current.date(from: DateComponents(hour: eh, minute: em)) ?? allowedEndTime
         }
-        notificationEnabled = h.hasNotification
-        if let nh = h.notificationHour, let nm = h.notificationMinute {
-            notificationTime = Calendar.current.date(from: DateComponents(hour: nh, minute: nm)) ?? notificationTime
+        let savedTravel = h.travelTimeMinutes ?? 0
+        travelTimeMinutes = HabitModel.travelTimeOptions.contains(savedTravel) ? savedTravel : 0
+        reminderBeforeMinutes = h.reminderBeforeMinutes
+        notificationEnabled = h.hasNotification || (h.reminderBeforeMinutes != nil)
+        if reminderBeforeMinutes == nil, h.hasNotification {
+            reminderBeforeMinutes = 5
         }
+        commentText = habitCommentRepository.getComments(habitId: h.id).last?.text ?? ""
     }
     
     func toggleWeekday(_ weekday: Int) {
@@ -129,14 +141,25 @@ class AddHabitViewModel: ObservableObject {
         let calendar = Calendar.current
         let effectiveStart: Date? = useStartDate ? calendar.startOfDay(for: startDate) : nil
         let effectiveEnd: Date? = noEndDate ? nil : calendar.startOfDay(for: endDate)
-        let (notifHour, notifMin): (Int?, Int?) = notificationEnabled
-            ? (calendar.component(.hour, from: notificationTime), calendar.component(.minute, from: notificationTime))
-            : (nil, nil)
         let (startH, startM, endH, endM): (Int?, Int?, Int?, Int?) = allowedTimeWindowEnabled
             ? (calendar.component(.hour, from: allowedStartTime), calendar.component(.minute, from: allowedStartTime),
                calendar.component(.hour, from: allowedEndTime), calendar.component(.minute, from: allowedEndTime))
             : (nil, nil, nil, nil)
-        // Привычка «создаётся» с выбранной даты начала — тогда она и появится в списке с этого дня
+        let travelMin = travelTimeMinutes > 0 ? travelTimeMinutes : 0
+        let reminderBefore = notificationEnabled ? (reminderBeforeMinutes ?? 5) : nil
+        var notifHour: Int? = nil
+        var notifMin: Int? = nil
+        if let rb = reminderBefore, let sh = startH, let sm = startM {
+            let startTotal = sh * 60 + sm
+            let notifTotal = startTotal - travelMin - rb
+            if notifTotal >= 0 {
+                notifHour = notifTotal / 60
+                notifMin = notifTotal % 60
+            } else {
+                notifHour = 0
+                notifMin = 0
+            }
+        }
         let createdAt = effectiveStart ?? Date()
         
         let habitId = editingHabitId ?? UUID()
@@ -165,12 +188,19 @@ class AddHabitViewModel: ObservableObject {
             allowedStartHour: startH,
             allowedStartMinute: startM,
             allowedEndHour: endH,
-            allowedEndMinute: endM
+            allowedEndMinute: endM,
+            travelTimeMinutes: travelMin > 0 ? travelMin : nil,
+            reminderBeforeMinutes: reminderBefore
         )
         if editingHabitId != nil {
             try habitRepository.updateHabit(habit)
         } else {
             try habitRepository.createHabit(habit)
+        }
+        try habitCommentRepository.deleteComments(habitId: habitId)
+        let trimmedComment = commentText.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !trimmedComment.isEmpty {
+            try habitCommentRepository.addComment(habitId: habitId, text: trimmedComment)
         }
         NotificationService.shared.rescheduleHabitReminders(habits: habitRepository.getAllHabitsRaw())
     }

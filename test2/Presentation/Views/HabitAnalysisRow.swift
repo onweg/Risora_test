@@ -32,9 +32,9 @@ struct HabitAnalysisRow: View {
                     
                     Spacer()
                     
-                    Text("\(analysis.totalImpact > 0 ? "+" : "")\(analysis.totalImpact)")
+                    Text(analysis.totalImpact >= 0 ? "\(analysis.totalImpact > 0 ? "+" : "")\(analysis.totalImpact)" : "0")
                         .font(.subheadline.bold())
-                        .foregroundColor(analysis.totalImpact >= 0 ? .green : .red)
+                        .foregroundColor(analysis.totalImpact >= 0 ? .green : .secondary)
                     
                     Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
                         .font(.caption)
@@ -44,20 +44,20 @@ struct HabitAnalysisRow: View {
             
             if isExpanded {
                 VStack(alignment: .leading, spacing: 6) {
-                    // Недельная цель если есть
-                    if let weeklyImpact = analysis.weeklyTargetImpact {
+                    // Недельная цель если есть (только плюсы, без штрафов)
+                    if let weeklyImpact = analysis.weeklyTargetImpact, weeklyImpact > 0 {
                         HStack {
-                            Text(weeklyImpact < 0 ? "⚠️ Штраф за неделю" : "✅ Недельная цель")
+                            Text("✅ Недельная цель")
                                 .font(.caption)
-                                .foregroundColor(weeklyImpact < 0 ? .red : .secondary)
+                                .foregroundColor(.secondary)
                             Spacer()
-                            Text("\(weeklyImpact > 0 ? "+" : "")\(weeklyImpact)")
+                            Text("+\(weeklyImpact)")
                                 .font(.caption.bold())
-                                .foregroundColor(weeklyImpact >= 0 ? .green : .red)
+                                .foregroundColor(.green)
                         }
                         .padding(.vertical, 2)
                         .padding(.horizontal, 8)
-                        .background(weeklyImpact < 0 ? Color.red.opacity(0.1) : Color.primary.opacity(0.05))
+                        .background(Color.primary.opacity(0.05))
                         .cornerRadius(4)
                     }
                     
@@ -75,22 +75,10 @@ struct HabitAnalysisRow: View {
                             
                             Spacer()
                             
-                            if day.impact != 0 {
-                                HStack(spacing: 4) {
-                                    if day.impact < 0 {
-                                        Text("Штраф")
-                                            .font(.system(size: 8, weight: .bold))
-                                            .padding(.horizontal, 4)
-                                            .padding(.vertical, 1)
-                                            .background(Color.red.opacity(0.8))
-                                            .foregroundColor(.white)
-                                            .cornerRadius(3)
-                                    }
-                                    
-                                    Text("\(day.impact > 0 ? "+" : "")\(day.impact)")
-                                        .font(.caption2.bold())
-                                        .foregroundColor(day.impact > 0 ? .green : .red)
-                                }
+                            if day.impact > 0 {
+                                Text("+\(day.impact)")
+                                    .font(.caption2.bold())
+                                    .foregroundColor(.green)
                             }
                         }
                     }

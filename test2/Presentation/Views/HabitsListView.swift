@@ -31,10 +31,11 @@ struct HabitsListView: View {
                     viewModel.showHardDeleteHabitConfirmation(habitId: id, habitName: name)
                 }
             )
-            .navigationTitle("Привычки")
+            .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
+                 
                     Button(action: {
                         showingAddHabit = true
                     }) {
@@ -143,11 +144,6 @@ struct HabitRowView: View {
                     .foregroundColor(.primary)
                 
                 HStack(spacing: 8) {
-                    if !habit.isTask {
-                        Text("XP: \(habit.xpValue)")
-                            .font(.caption)
-                            .foregroundColor(.secondary)
-                    }
                     if let theme = themeName, !theme.isEmpty {
                         Text(theme)
                             .font(.caption)

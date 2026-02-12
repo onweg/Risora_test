@@ -33,6 +33,7 @@ class HabitsListViewModel: ObservableObject {
     private let themeRepository: ThemeRepositoryProtocol
     private let gameStateRepository: GameStateRepositoryProtocol
     private let processAllMissedWeeksUseCase: ProcessAllMissedWeeksUseCaseProtocol
+    private let habitCommentRepository: HabitCommentRepositoryProtocol
     
     nonisolated init(
         getHabitsForDayUseCase: GetHabitsForDayUseCaseProtocol,
@@ -45,7 +46,8 @@ class HabitsListViewModel: ObservableObject {
         habitRepository: HabitRepositoryProtocol,
         themeRepository: ThemeRepositoryProtocol,
         gameStateRepository: GameStateRepositoryProtocol,
-        processAllMissedWeeksUseCase: ProcessAllMissedWeeksUseCaseProtocol
+        processAllMissedWeeksUseCase: ProcessAllMissedWeeksUseCaseProtocol,
+        habitCommentRepository: HabitCommentRepositoryProtocol
     ) {
         self.getHabitsForDayUseCase = getHabitsForDayUseCase
         self.completeHabitUseCase = completeHabitUseCase
@@ -58,6 +60,7 @@ class HabitsListViewModel: ObservableObject {
         self.themeRepository = themeRepository
         self.gameStateRepository = gameStateRepository
         self.processAllMissedWeeksUseCase = processAllMissedWeeksUseCase
+        self.habitCommentRepository = habitCommentRepository
         
         Task { @MainActor in
             self.updateWeekDaysFromSelection()
@@ -243,6 +246,11 @@ class HabitsListViewModel: ObservableObject {
         return themeRepository.getAllThemes().first(where: { $0.id == id })?.name
     }
 
+    /// Последний комментарий к привычке (для превью в слоте).
+    func commentForHabit(habitId: UUID) -> String? {
+        habitCommentRepository.getComments(habitId: habitId).last?.text
+    }
+    
     /// Цвет темы для фона блока на таймлайне. nil если у темы нет цвета.
     func themeColor(for themeId: UUID?) -> Color? {
         guard let id = themeId else { return nil }
@@ -264,7 +272,6 @@ class HabitsListViewModel: ObservableObject {
             Название: [\(habit.name)]
             Тип: \(habit.type.displayName)
             Статус: \(status)
-            XP: \(habit.xpValue)
             Цель: \(habit.targetValue)
             Лимит ДЕНЬ: \(habit.dailyTarget)
             Лимит НЕДЕЛЯ: \(habit.weeklyTarget)
