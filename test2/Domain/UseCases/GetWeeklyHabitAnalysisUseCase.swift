@@ -70,24 +70,16 @@ class GetWeeklyHabitAnalysisUseCase: GetWeeklyHabitAnalysisUseCaseProtocol {
                         }
                         
                         if target > 0 {
-                            if completions == 0 {
-                                impact = -habit.xpValue * 2 // Штраф за 0
-                            } else if completions >= target {
+                            if completions >= target {
                                 impact = habit.xpValue // Успех
-                            } else if habit.proportionalReward {
+                            } else if completions > 0 && habit.proportionalReward {
                                 let ratio = Double(completions) / Double(target)
                                 impact = Int(Double(habit.xpValue) * ratio)
                             }
+                            // Штрафы за 0 выполнений отключены
                         }
                     } else {
-                        // Вредная привычка
-                        // ВАЖНО: Если есть недельная цель, дневные штрафы не показываем
-                        if habit.weeklyTarget == 0 {
-                            let threshold = habit.dailyTarget
-                            if completions > threshold {
-                                impact = -habit.xpValue * (completions - threshold)
-                            }
-                        }
+                        // Вредная привычка: штрафы в приложении отключены
                     }
                 }
                 
@@ -113,26 +105,19 @@ class GetWeeklyHabitAnalysisUseCase: GetWeeklyHabitAnalysisUseCaseProtocol {
                     let totalCompletions = dayAnalyses.reduce(0) { $0 + $1.completions }
                     var impact = 0
                     
-                    if totalCompletions == 0 {
-                        impact = -habit.xpValue * 2
-                    } else if totalCompletions >= weeklyTarget {
+                    if totalCompletions >= weeklyTarget {
                         impact = habit.xpValue
-                    } else if habit.proportionalReward {
+                    } else if totalCompletions > 0 && habit.proportionalReward {
                         let ratio = Double(totalCompletions) / Double(weeklyTarget)
                         impact = Int(Double(habit.xpValue) * ratio)
                     }
+                    // Штрафы за 0 выполнений отключены
                     
                     weeklyTargetImpact = impact
                     habitTotalImpact += impact
                 }
             } else if habit.type == .bad && habit.weeklyTarget > 0 {
-                let totalCompletions = dayAnalyses.reduce(0) { $0 + $1.completions }
-                let threshold = habit.weeklyTarget
-                if totalCompletions > threshold {
-                    let impact = -habit.xpValue * (totalCompletions - threshold)
-                    weeklyTargetImpact = impact
-                    habitTotalImpact += impact
-                }
+                // Штрафы за вредные привычки отключены
             }
             
             // ДОБАВЛЯЕМ ВСЁ. Без условий. Если привычка была в базе на ту неделю - она будет в отчете.

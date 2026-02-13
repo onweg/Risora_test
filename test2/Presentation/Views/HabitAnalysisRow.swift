@@ -44,7 +44,7 @@ struct HabitAnalysisRow: View {
             
             if isExpanded {
                 VStack(alignment: .leading, spacing: 6) {
-                    // Недельная цель если есть (только плюсы, без штрафов)
+                    // Недельная цель если есть
                     if let weeklyImpact = analysis.weeklyTargetImpact, weeklyImpact > 0 {
                         HStack {
                             Text("✅ Недельная цель")

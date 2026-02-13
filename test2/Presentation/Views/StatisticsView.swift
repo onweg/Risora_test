@@ -44,9 +44,9 @@ struct StatisticsView: View {
                     .foregroundColor(.primary)
                 
                 if let stats = viewModel.statsByIndex[index] {
-                    statsCard(stats: stats, periodSubtitle: viewModel.periodSubtitle(for: index))
+                    statsCard(stats: stats, periodSubtitle: viewModel.periodSubtitle(for: index), isEmpty: viewModel.isPeriodEmpty(for: index))
                     if !stats.perHabit.isEmpty {
-                        Text("По привычкам")
+                        Text("По каждой привычке")
                             .font(.headline)
                             .foregroundColor(.primary)
                             .padding(.top, 8)
@@ -76,12 +76,12 @@ struct StatisticsView: View {
                         .padding(.vertical, 40)
                 }
                 
-                if index > 0 {
-                    Text("Свайп вправо — более свежий месяц")
+                if index == 0 {
+                    Text("Свайп влево — предыдущие месяцы")
                         .font(.caption)
                         .foregroundColor(.secondary)
                 } else {
-                    Text("Свайп влево — более ранний месяц")
+                    Text("Свайп вправо — к текущему месяцу")
                         .font(.caption)
                         .foregroundColor(.secondary)
                 }
@@ -93,35 +93,54 @@ struct StatisticsView: View {
         }
     }
     
-    private func statsCard(stats: MonthPeriodStats, periodSubtitle: String) -> some View {
-        VStack(alignment: .leading, spacing: 16) {
+    private func statsCard(stats: MonthPeriodStats, periodSubtitle: String, isEmpty: Bool) -> some View {
+        VStack(spacing: 20) {
             Text(periodSubtitle)
                 .font(.subheadline)
                 .foregroundColor(.secondary)
-            
-            if stats.planned == 0 && stats.done == 0 {
-                Text("Период ещё не завершён")
-                    .font(.subheadline)
-                    .foregroundColor(.secondary)
-                Text("Ожидайте конца первой недели (7-го числа)")
+
+            if isEmpty {
+                ZStack {
+                    Circle()
+                        .stroke(Color(.systemGray4), lineWidth: 14)
+                        .frame(width: 140, height: 140)
+                    Text("Нет данных")
+                        .font(.subheadline)
+                        .foregroundColor(.secondary)
+                }
+                .frame(maxWidth: .infinity)
+                Text("Добавьте привычки с расписанием на эти дни")
                     .font(.caption)
                     .foregroundColor(.secondary)
+                    .multilineTextAlignment(.center)
             } else {
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text("\(stats.percentage)%")
-                        .font(.system(size: 56, weight: .bold))
-                        .foregroundColor(.primary)
-                    Spacer()
+                ZStack {
+                    // Фон — не выполнено (серая дуга)
+                    Circle()
+                        .stroke(Color(.systemGray4), lineWidth: 14)
+                        .frame(width: 140, height: 140)
+                    // Выполнено — цветная дуга
+                    Circle()
+                        .trim(from: 0, to: CGFloat(stats.percentage) / 100)
+                        .stroke(Color.accentColor, style: StrokeStyle(lineWidth: 14, lineCap: .round))
+                        .frame(width: 140, height: 140)
+                        .rotationEffect(.degrees(-90))
+                    VStack(spacing: 2) {
+                        Text("\(stats.percentage)%")
+                            .font(.system(size: 32, weight: .bold))
+                            .foregroundColor(.primary)
+                        Text(stats.doneText)
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                    }
                 }
-                Text(stats.doneText)
-                    .font(.title3)
-                    .foregroundColor(.secondary)
+                .frame(maxWidth: .infinity)
             }
         }
-        .padding()
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(20)
+        .frame(maxWidth: .infinity)
         .background(Color(.systemGray6))
-        .cornerRadius(12)
+        .cornerRadius(16)
     }
     
     private var pageIndicator: some View {

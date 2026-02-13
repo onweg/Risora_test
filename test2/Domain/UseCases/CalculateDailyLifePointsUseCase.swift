@@ -71,23 +71,7 @@ class CalculateDailyLifePointsUseCase: CalculateDailyLifePointsUseCaseProtocol {
                     }
                 }
             } else {
-                // Вредные привычки - считаем выполнения
-                
-                // ВАЖНО: Если у вредной привычки есть недельный порог (> 0), 
-                // то дневные штрафы за неё НЕ СЧИТАЕМ, чтобы не было двойного штрафа.
-                // В этом случае все штрафы будут посчитаны один раз в конце недели.
-                if habit.weeklyTarget > 0 {
-                    continue
-                }
-                
-                let completionsForDay = habitRepository.getCompletionCountForDate(habit.id, date: date)
-                let threshold = habit.dailyTarget // Порог допустимых ошибок в день
-                
-                if completionsForDay > threshold {
-                    // Штрафуем только за превышение порога
-                    let excess = completionsForDay - threshold
-                    totalXPChange -= habit.xpValue * excess
-                }
+                // Вредные привычки: в приложении штрафы отключены — не вычитаем очки
             }
         }
         

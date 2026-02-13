@@ -56,12 +56,14 @@ class MonthlyStatsViewModel: ObservableObject {
     
     func periodSubtitle(for index: Int) -> String {
         guard let stats = statsByIndex[index] else { return "…" }
-        if stats.planned == 0 && stats.done == 0 {
-            return "Период ещё не завершён"
-        }
         let from = calendar.component(.day, from: stats.periodStartDate)
         let to = calendar.component(.day, from: stats.periodEndDate)
         return "с \(from) по \(to) число"
+    }
+
+    func isPeriodEmpty(for index: Int) -> Bool {
+        guard let stats = statsByIndex[index] else { return true }
+        return stats.planned == 0 && stats.done == 0
     }
     
     func refresh() {

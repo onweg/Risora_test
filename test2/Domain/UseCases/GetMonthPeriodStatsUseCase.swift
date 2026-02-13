@@ -33,8 +33,18 @@ class GetMonthPeriodStatsUseCase: GetMonthPeriodStatsUseCaseProtocol {
             let currentYear = calendar.component(.year, from: Date())
             let currentMonth = calendar.component(.month, from: Date())
             if year == currentYear && month == currentMonth {
-                // Текущий месяц: только уже завершённые недели (например, при 12 числе — период с 1 по 7)
-                effectiveEndDay = today >= 7 ? (7 * (today / 7)) : 0
+                // Текущий месяц: 1–7, 1–14, 1–21, 1–28, затем с 1 по конец месяца
+                if today < 7 {
+                    effectiveEndDay = 0
+                } else if today < 14 {
+                    effectiveEndDay = 7
+                } else if today < 21 {
+                    effectiveEndDay = 14
+                } else if today < 28 {
+                    effectiveEndDay = 21
+                } else {
+                    effectiveEndDay = lastDayOfMonth
+                }
             } else {
                 effectiveEndDay = lastDayOfMonth
             }

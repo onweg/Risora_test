@@ -86,10 +86,7 @@ class CalculateWeeklyLifePointsUseCase: CalculateWeeklyLifePointsUseCaseProtocol
                         totalCompletions += completionsForDay
                     }
                     
-                    if totalCompletions == 0 && totalExpected > 0 {
-                        // Штраф за 0 выполнений за неделю: 2 * xpValue этой привычки
-                        totalXPChange -= habit.xpValue * 2
-                    } else if totalCompletions > 0 && totalExpected > 0 {
+                    if totalCompletions > 0 && totalExpected > 0 {
                         if totalCompletions >= totalExpected {
                             // Достигнута цель → получаем полную награду
                             totalXPChange += habit.xpValue
@@ -138,12 +135,7 @@ class CalculateWeeklyLifePointsUseCase: CalculateWeeklyLifePointsUseCaseProtocol
                     }
                 }
                 
-                // Логика штрафа: вычитаем только то, что ПРЕВЫШАЕТ порог
-                let threshold = habit.weeklyTarget
-                if totalCompletions > threshold {
-                    let excess = totalCompletions - threshold
-                    totalXPChange -= habit.xpValue * excess
-                }
+                // Штрафы в приложении отключены — за вредные привычки не вычитаем очки
             }
         }
         
