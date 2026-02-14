@@ -76,12 +76,16 @@ struct StatisticsView: View {
                         .padding(.vertical, 40)
                 }
                 
-                if index == 0 {
-                    Text("Свайп влево — предыдущие месяцы")
+                if index == viewModel.currentMonthIndex {
+                    Text("Свайп вправо — предыдущие месяцы")
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                } else if index == 0 {
+                    Text("Свайп влево — к текущему месяцу")
                         .font(.caption)
                         .foregroundColor(.secondary)
                 } else {
-                    Text("Свайп вправо — к текущему месяцу")
+                    Text("Свайп вправо — старые месяцы · влево — к текущему")
                         .font(.caption)
                         .foregroundColor(.secondary)
                 }

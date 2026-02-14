@@ -9,31 +9,37 @@ import SwiftUI
 class MonthlyStatsViewModel: ObservableObject {
     @Published var months: [(year: Int, month: Int)] = []
     @Published var statsByIndex: [Int: MonthPeriodStats] = [:]
+    /// Текущая страница: 0 = самый старый месяц (слева), months.count - 1 = текущий месяц (справа).
     @Published var currentPage: Int = 0
-    
+
     private let getMonthPeriodStatsUseCase: GetMonthPeriodStatsUseCaseProtocol
     private let calendar = Calendar.current
     private let maxPastMonths = 24
-    
+
     nonisolated init(getMonthPeriodStatsUseCase: GetMonthPeriodStatsUseCaseProtocol) {
         self.getMonthPeriodStatsUseCase = getMonthPeriodStatsUseCase
     }
-    
+
+    /// Месяцы: индекс 0 = самый старый (слева), последний индекс = текущий месяц (справа). Свайп вправо — к старым.
     private func buildMonths() {
         let now = Date()
         var result: [(year: Int, month: Int)] = []
         for i in 0..<maxPastMonths {
-            guard let d = calendar.date(byAdding: .month, value: -i, to: now) else { continue }
+            let monthsAgo = maxPastMonths - 1 - i
+            guard let d = calendar.date(byAdding: .month, value: -monthsAgo, to: now) else { continue }
             result.append((calendar.component(.year, from: d), calendar.component(.month, from: d)))
         }
         months = result
     }
-    
+
     func loadData() {
         if months.isEmpty {
             buildMonths()
+            currentPage = months.isEmpty ? 0 : months.count - 1
         }
-        for index in 0..<min(3, months.count) {
+        let start = max(0, currentPage - 2)
+        let end = min(months.count, currentPage + 3)
+        for index in start..<end {
             loadStatsIfNeeded(for: index)
         }
     }
@@ -66,6 +72,9 @@ class MonthlyStatsViewModel: ObservableObject {
         return stats.planned == 0 && stats.done == 0
     }
     
+    /// Индекс текущего месяца (последняя страница).
+    var currentMonthIndex: Int { max(0, months.count - 1) }
+
     func refresh() {
         statsByIndex.removeAll()
         loadData()
