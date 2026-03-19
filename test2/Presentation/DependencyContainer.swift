@@ -193,6 +193,13 @@ class DependencyContainer {
         )
     }
     
+    func makeNotesViewModel() -> NotesViewModel {
+        NotesViewModel(
+            habitRepository: habitRepository,
+            habitCommentRepository: habitCommentRepository
+        )
+    }
+    
     func makeAttemptsHistoryViewModel() -> AttemptsHistoryViewModel {
         AttemptsHistoryViewModel(
             gameAttemptRepository: gameAttemptRepository,

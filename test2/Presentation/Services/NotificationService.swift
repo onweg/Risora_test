@@ -220,6 +220,7 @@ class NotificationService: NSObject, UNUserNotificationCenterDelegate {
             center.removePendingNotificationRequests(withIdentifiers: toRemove)
             
             for habit in habits {
+                if habit.isNote { continue }
                 guard habit.hasNotification, let h = habit.notificationHour, let m = habit.notificationMinute else { continue }
                 let weekdays = habit.activeWeekdays.isEmpty ? Set(1...7) : habit.activeWeekdays
                 let content = UNMutableNotificationContent()
@@ -242,6 +243,40 @@ class NotificationService: NSObject, UNUserNotificationCenterDelegate {
                         if let error = error {
                             print("Error scheduling habit reminder \(habit.name) weekday \(weekday): \(error)")
                         }
+                    }
+                }
+            }
+        }
+    }
+    
+    /// Планирует одноразовые напоминания для заметок.
+    func rescheduleNoteReminders(notes: [HabitModel], commentProvider: ((UUID) -> String?)? = nil) {
+        let center = UNUserNotificationCenter.current()
+        center.getPendingNotificationRequests { requests in
+            let toRemove = requests.filter { $0.identifier.hasPrefix("note-reminder-") }.map(\.identifier)
+            center.removePendingNotificationRequests(withIdentifiers: toRemove)
+            
+            for note in notes where note.isNote {
+                guard note.hasNotification,
+                      let dueDate = note.startDate else { continue }
+                
+                let content = UNMutableNotificationContent()
+                content.title = "Заметка: \(note.name)"
+                let comment = commentProvider?(note.id)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                content.body = comment.isEmpty ? "Пора выполнить заметку" : comment
+                content.sound = .default
+                
+                let components = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: dueDate)
+                let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
+                let request = UNNotificationRequest(
+                    identifier: "note-reminder-\(note.id.uuidString)",
+                    content: content,
+                    trigger: trigger
+                )
+                
+                center.add(request) { error in
+                    if let error = error {
+                        print("Error scheduling note reminder \(note.name): \(error)")
                     }
                 }
             }

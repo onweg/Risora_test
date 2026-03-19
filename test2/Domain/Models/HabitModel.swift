@@ -16,6 +16,8 @@ struct HabitModel: Identifiable {
     let xpValue: Int
     /// true = задача (за выполнение не начисляется XP), false = привычка (начисляется XP).
     let isTask: Bool
+    /// true = заметка (отдельный раздел "Заметки").
+    let isNote: Bool
     let createdAt: Date
     let targetType: HabitTargetType? // Для полезных: тип цели (день/неделя)
     let targetValue: Int // Для полезных: значение цели. Для вредных: не используется
@@ -57,6 +59,7 @@ struct HabitModel: Identifiable {
         frequencyCount: Int = 0,
         xpValue: Int,
         isTask: Bool = false,
+        isNote: Bool = false,
         createdAt: Date = Date(),
         targetType: HabitTargetType? = nil,
         targetValue: Int = 0,
@@ -85,6 +88,7 @@ struct HabitModel: Identifiable {
         self.frequencyCount = frequencyCount
         self.xpValue = xpValue
         self.isTask = isTask
+        self.isNote = isNote
         self.createdAt = createdAt
         self.targetType = targetType
         self.targetValue = targetValue

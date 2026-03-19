@@ -149,6 +149,7 @@ class HabitRepository: HabitRepositoryProtocol {
         habitEntity.allowedEndHour = Int16(habit.allowedEndHour ?? -1)
         habitEntity.allowedEndMinute = Int16(habit.allowedEndMinute ?? -1)
         habitEntity.setValue(habit.isTask, forKey: "isTask")
+        habitEntity.setValue(habit.isNote, forKey: "isNote")
         habitEntity.setValue(Int32(habit.durationMinutes ?? 0), forKey: "durationMinutes")
         habitEntity.setValue(Int32(habit.travelTimeMinutes ?? 0), forKey: "travelTimeMinutes")
         habitEntity.setValue(Int32(habit.reminderBeforeMinutes ?? -1), forKey: "reminderBeforeMinutes")
@@ -183,6 +184,7 @@ class HabitRepository: HabitRepositoryProtocol {
         entity.allowedEndHour = Int16(habit.allowedEndHour ?? -1)
         entity.allowedEndMinute = Int16(habit.allowedEndMinute ?? -1)
         entity.setValue(habit.isTask, forKey: "isTask")
+        entity.setValue(habit.isNote, forKey: "isNote")
         entity.setValue(Int32(habit.durationMinutes ?? 0), forKey: "durationMinutes")
         entity.setValue(Int32(habit.travelTimeMinutes ?? 0), forKey: "travelTimeMinutes")
         entity.setValue(Int32(habit.reminderBeforeMinutes ?? -1), forKey: "reminderBeforeMinutes")
@@ -755,6 +757,7 @@ class HabitRepository: HabitRepositoryProtocol {
             frequencyCount: 0,
             xpValue: Int(habit.xpValue),
             isTask: (habit.value(forKey: "isTask") as? NSNumber)?.boolValue ?? false,
+            isNote: (habit.value(forKey: "isNote") as? NSNumber)?.boolValue ?? false,
             createdAt: habit.createdAt ?? Date(),
             targetType: habit.targetType != nil ? HabitTargetType(rawValue: habit.targetType!) : nil,
             targetValue: Int(habit.targetValue),

@@ -11,6 +11,7 @@ struct MainView: View {
     @StateObject private var habitsListViewModel: HabitsListViewModel
     @StateObject private var monthlyStatsViewModel: MonthlyStatsViewModel
     @StateObject private var goalsViewModel: GoalsViewModel
+    @StateObject private var notesViewModel: NotesViewModel
     
     private let container: DependencyContainer
     @State private var selectedTab: Int = 0
@@ -20,6 +21,7 @@ struct MainView: View {
         _habitsListViewModel = StateObject(wrappedValue: container.makeHabitsListViewModel())
         _monthlyStatsViewModel = StateObject(wrappedValue: container.makeMonthlyStatsViewModel())
         _goalsViewModel = StateObject(wrappedValue: container.makeGoalsViewModel())
+        _notesViewModel = StateObject(wrappedValue: container.makeNotesViewModel())
     }
     
     var body: some View {
@@ -41,9 +43,22 @@ struct MainView: View {
                     Label("Цели", systemImage: "target")
                 }
                 .tag(2)
+            
+            NotesView(viewModel: notesViewModel)
+                .tabItem {
+                    Label("Заметки", systemImage: "note.text")
+                }
+                .tag(3)
         }
         .onAppear {
-            NotificationService.shared.rescheduleHabitReminders(habits: container.habitRepository.getAllHabitsRaw())
+            let allHabits = container.habitRepository.getAllHabitsRaw()
+            NotificationService.shared.rescheduleHabitReminders(habits: allHabits)
+            NotificationService.shared.rescheduleNoteReminders(
+                notes: allHabits.filter { $0.isNote },
+                commentProvider: { noteId in
+                    container.habitCommentRepository.getComments(habitId: noteId).last?.text
+                }
+            )
             habitsListViewModel.onHabitToggled = {
                 monthlyStatsViewModel.refresh()
             }

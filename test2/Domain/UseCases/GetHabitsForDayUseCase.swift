@@ -40,6 +40,10 @@ class GetHabitsForDayUseCase: GetHabitsForDayUseCaseProtocol {
         let completedHabitIds = habitRepository.getCompletionsForDate(date)
         
         return habits.compactMap { habit in
+            if habit.isNote {
+                return nil
+            }
+            
             // Для прошлых дат не показываем привычки, которые были созданы после этой даты
             if selectedDate < today {
                 let habitCreatedDate = calendar.startOfDay(for: habit.createdAt)
