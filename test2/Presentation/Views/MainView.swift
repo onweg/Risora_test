@@ -1,72 +1,54 @@
-//
-//  MainView.swift
-//  test2
-//
-//  Created by Arkadiy on 09.01.2026.
-//
-
 import SwiftUI
+import CoreData
+import AVFoundation
+import UniformTypeIdentifiers
 
 struct MainView: View {
-    @StateObject private var habitsListViewModel: HabitsListViewModel
-    @StateObject private var chartViewModel: LifePointsChartViewModel
-    @StateObject private var goalsViewModel: GoalsViewModel
-    @StateObject private var attemptsHistoryViewModel: AttemptsHistoryViewModel
-    
-    private let checkGameOverUseCase: CheckGameOverUseCaseProtocol
-    @State private var isGameOver: Bool = false
-    @State private var selectedTab: Int = 0
-    
-    init(container: DependencyContainer) {
-        _habitsListViewModel = StateObject(wrappedValue: container.makeHabitsListViewModel())
-        _chartViewModel = StateObject(wrappedValue: container.makeLifePointsChartViewModel())
-        _goalsViewModel = StateObject(wrappedValue: container.makeGoalsViewModel())
-        _attemptsHistoryViewModel = StateObject(wrappedValue: container.makeAttemptsHistoryViewModel())
-        self.checkGameOverUseCase = container.checkGameOverUseCase
+    @StateObject private var model: CycleViewModel
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var tab = 0
+    @State private var review: ReviewRoute?
+    @State private var displayedDay = CycleCalendar.day(Date())
+    init(context: NSManagedObjectContext) {
+        _model = StateObject(wrappedValue: CycleViewModel(context: context))
     }
-    
     var body: some View {
         Group {
-            if isGameOver {
-                GameOverView(chartViewModel: chartViewModel)
-            } else {
-                TabView(selection: $selectedTab) {
-                    HabitsListView(viewModel: habitsListViewModel)
-                        .tabItem {
-                            Label("Привычки", systemImage: "list.bullet")
-                        }
-                        .tag(0)
-                    
-                    LifePointsChartView(viewModel: chartViewModel)
-                        .tabItem {
-                            Label("График", systemImage: "chart.line.uptrend.xyaxis")
-                        }
-                        .tag(1)
-                    
-                    GoalsView(viewModel: goalsViewModel)
-                        .tabItem {
-                            Label("Цели", systemImage: "target")
-                        }
-                        .tag(2)
-                    
-                    AttemptsHistoryView(viewModel: attemptsHistoryViewModel)
-                        .tabItem {
-                            Label("Попытки", systemImage: "clock.arrow.circlepath")
-                        }
-                        .tag(3)
+            if model.ready {
+                TabView(selection: $tab) {
+                    NavigationStack { TodayView(model: model, openReview: openReview) }
+                        .tabItem { Label("Сегодня", systemImage: "checkmark.circle") }.tag(0)
+                    NavigationStack { CycleProgressView(model: model, openReview: openReview) }
+                        .tabItem { Label("12 недель", systemImage: "calendar") }.tag(1)
+                    NavigationStack { CycleSettingsView(model: model) }
+                        .tabItem { Label("Ещё", systemImage: "ellipsis.circle") }.tag(2)
                 }
+            } else {
+                ContentUnavailableView {
+                    Label("Не удалось открыть записи", systemImage: "externaldrive.badge.exclamationmark")
+                } description: { Text("Существующие данные сохранены.") }
+                actions: { Button("Повторить") { model.reload() } }
             }
         }
-        .onAppear {
-            checkGameOver()
+        .environmentObject(model.calendar)
+        .tint(.teal)
+        .sheet(item: $review) { route in ReviewEditor(model: model, id: route.id) }
+        .alert("Risora", isPresented: Binding(get: { model.error != nil }, set: { if !$0 { model.error = nil } })) {
+            Button("Понятно", role: .cancel) { model.error = nil }
+        } message: { Text(model.error ?? "") }
+        .onChange(of: scenePhase) { _, value in if value == .active { model.reload() } }
+        .onReceive(Timer.publish(every: 60, on: .main, in: .common).autoconnect()) { now in
+            if CycleCalendar.day(now) != displayedDay { displayedDay = CycleCalendar.day(now); model.reload() }
         }
-        .onChange(of: habitsListViewModel.isGameOver) { newValue in
-            isGameOver = newValue
+        .onOpenURL { url in
+            guard url.scheme == "risora" else { return }
+            if url.host == "review", model.ready { tab = 1; openReview(Date()) }
+            else { tab = 0 }
         }
     }
-    
-    private func checkGameOver() {
-        isGameOver = checkGameOverUseCase.execute()
+    private func openReview(_ week: Date) {
+        if let id = model.newReview(week: week) { review = ReviewRoute(id: id) }
     }
 }
+struct ReviewRoute: Identifiable { let id: UUID }
 

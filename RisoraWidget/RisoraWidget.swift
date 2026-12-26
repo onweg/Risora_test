@@ -1,259 +1,178 @@
-//
-//  RisoraWidget.swift
-//  RisoraWidget
-//
-//  Created by Arkadiy on 24.01.2026.
-//
-
-import WidgetKit
 import SwiftUI
+import WidgetKit
 
-// ВАЖНО: Дублируем SharedQuotes здесь, чтобы виджет имел к ним доступ без проблем с Target Membership
-struct SharedQuotes {
-    static let quotes: [String] = [
-        "Боль может сделать тебя сильнее, а может сжечь дотла, выбор остается за вами.",
-        "Ваш путь всегда останется вашим путем, вы можете взять других людей с собой, но не можете сделать так, чтобы кто-то другой прошел этот путь за вас.",
-        "Вы можете упасть, но никто не сможет вам помешать подняться снова и продолжить свой путь.",
-        "Движение к вашей цели может быть долгим и утомительным, но важнее всего то, что вы движетесь в её сторону.",
-        "Возраст создает морщины на теле, а отказ от мечты создает морщины в душе.",
-        "Следите за своими словами, их не возьмешь обратно, они могут ранить больно, а извинений может не хватить на исцеление.",
-        "Истинная любовь может вырасти только на предоставлении свободы и умении прощать.",
-        "Зрелость наступает не тогда, когда мы начинаем говорить о больших вещах, но тогда, когда мы начинаем понимать мелочи.",
-        "Если кто-то не может принять ваших худших сторон, он не заслуживает ваших лучших.",
-        "Живите так, как если бы кто-то говорил о вас плохо, но никто не мог бы в это поверить.",
-        "Не вешайте ярлыки на других людей. Они могут казаться не теми, кто они есть на самом деле.",
-        "Не позволяйте тому, что не имеет значения, привести вас к потере того, что важно.",
-        "Тот, кто жалуется на всё вокруг и ничего не ценит, может быть самым опасным врагом вашего успеха.",
-        "Не бойтесь идти медленно, бойтесь стоять на месте – это худшее, что вы можете для себя сделать.",
-        "Говорите правду. Она как бумеранг и, подобно лжи, способна возвращаться.",
-        "Люди редко замечают, когда для них что-то делают; они замечают это, когда для них перестают это делать.",
-        "Девяносто процентов наших забот касаются того, что не случится.",
-        "Успех – это умение двигаться от неудачи к неудачам, не теряя энтузиазма.",
-        "Если у вас есть выбор между двумя людьми, то выбирайте второго, потому что если бы вы по-настоящему любили первого, то второй бы и не появился.",
-        "Чтобы найти новый путь, нужно уйти со старой дороги.",
-        "Только действия человека говорят о его личности и его отношении к вам.",
-        "Не верьте словам, просто наблюдайте – и вы увидите истину.",
-        "Правило, по которому нужно жить – оставаться человеком в любых ситуациях.",
-        "Мы думаем, что Бог видит нас сверху, но он видит нас изнутри.",
-        "Если вы найдете человека, с которым сможете себя вести так же свободно, как ведете себя наедине с собой, то цените его, как воздух.",
-        "Сильный человек – это не тот, кто побеждает слабого, а тот, кто помогает слабому стать сильным.",
-        "Случайностей не существует. Всё на этом свете либо испытание, либо наказание, либо награда.",
-        "Жизнь – не те дни, что прошли, а те, что остались.",
-        "Там, где нас ждут, мы всегда оказываемся точно в срок.",
-        "Если хотите иметь успех, вы должны выглядеть так, как будто вы его имеете.",
-        "Те, кто читает книги, всегда будут управлять теми, кто смотрит телевизор.",
-        "Когда указываешь пальцем на других, посмотри, что три других пальца указывают на тебя самого.",
-        "Самый страшный враг – сомнение. Из-за него мы теряем то, что могли бы получить, но даже не попробовали.",
-        "Не обижайтесь на слова, когда не видите глаз.",
-        "Рецепт успеха: учитесь, пока остальные спят, работайте, пока остальные болтаются без дела, готовьтесь, пока остальные играют, мечтайте, пока остальные только желают.",
-        "Иногда одно прикосновение может натворить гораздо больше, чем ты думаешь.",
-        "Через 20 лет вы будете более сожалеть о том, чего не сделали, чем о том, что вы сделали.",
-        "Если человек ищет смысл жизни, то он ни чего не найдет. Если человек ищет саму жизнь, он найдет её смысл.",
-        "Жизнь не зебра из черных и белых полос, а шахматная доска. Здесь всё зависит от твоего хода.",
-        "Лучше красиво делать, чем красиво говорить.",
-        "Куда бы вы ни стремились, начните оттуда, где вы находитесь.",
-        "Когда ты одинок, это не значит, что ты слабый, это значит, что ты достаточно сильный, чтобы ждать то, что ты заслуживаешь.",
-        "Будьте внимательны к своими мыслями, они – начало поступков.",
-        "Не всегда просит прощения тот, кто виноват. Просит прощения тот, кто дорожит отношениями.",
-        "Друзей выбираем мы сами, но лучших из них оставляет время.",
-        "Порой за счастье нужно бороться с самим собой, с ленью, с гордынею и привязанностями.",
-        "Большинство людей проводит жизнь в плену, потому что живут лишь будущим и прошлым — они отрицают настоящее. Хотя настоящее – это то, с чего всё начинается.",
-        "Истинное отношение к человеку не зависит от настроения и обстоятельства.",
-        "Любовь – это бесценный дар. Это единственная вещь, которую мы можем подарить, и всё же она у нас остаётся.",
-        "Не полагайтесь слишком сильно на кого-нибудь в этом мире, потому что ваша собственная тень поедает вас, когда вы в темноте.",
-        "В этом мире есть только один способ заслужить любовь – перестать требовать её и начать дарить.",
-        "Говорить, не думая, всё равно что стрелять, не целясь.",
-        "Все хотят изменить мир, но никто не хочет измениться сам.",
-        "Слишком много людей ломается, даже не подозревая о том, насколько близки к успеху они были в тот момент, когда упали духом.",
-        "Самое жестокое – это расставаться без объяснений, молча уйти, оставив человека наедине с сотнями острых, как бритва вопросов в голове, на которые только ты можешь дать ответ.",
-        "Наши взгляды, как наши часы - все они показывают разное время, но каждый верит только своим.",
-        "Чем больше ты стараешься добиться человека, который тебя не ценит, тем больнее для тебя будут удары его равнодушия.",
-        "Чтобы к тебе прислушались, иногда достаточно перейти на шепот.",
-        "Выбирайте себе работу по душе, и вам не придется работать ни одного дня в своей жизни.",
-        "Когда мне тяжело, я всегда напоминаю себе о том, что если сдамся, лучше не станет.",
-        "Сегодня люди перестали воспринимать друг друга как собственно людей. Их интересует всё что угодно: как ты одеваешься, сколько ты зарабатываешь, на какой машине ездишь, только не ты сам.",
-        "В жизни нет большего удовольствия, чем удовольствие от преодоления трудностей на пути к успеху.",
-        "Жизнь – это серия проблем, и выбор за нами: либо ныть, либо решать их.",
-        "В этой жизни не важно, как ты падаешь. Важно, как ты поднимешься.",
-        "Чтобы летать с орлами, не паситесь с индюками.",
-        "Никогда не пользуйтесь советами людей, которые живут не так, как мечтаете жить вы.",
-        "Единственный человек, с которым ты должен сравнивать себя – это ты в прошлом. И единственный человек, лучше которого ты должен быть – это ты сейчас.",
-        "Представьте себе, какая была бы тишина, если бы люди говорили только то, что знают.",
-        "Рискуйте. Если вы победите – будете счастливы, а если проиграете – мудры.",
-        "Верить людям не сложно, сложно поверить заново.",
-        "Единственный рецепт для любого дела – быть искренним. Когда ты увлечен, делаешь что-то искренне, тогда всё получается.",
-        "Люди всю свою жизнь проводят в поисках чего-то прекрасного, но в итоге получают то, что заслуживают.",
-        "Нас никогда не обманывают – мы обманываемся сами.",
-        "Каждому человеку в течение дня предоставляется не менее 10 возможностей изменить свою жизнь.",
-        "Самые важные слова в своей жизни мы произносим молча.",
-        "Смешон орущий в ярости, но страшен молчащий в обиде.",
-        "Общаясь с человеком, помни, что он о себе хорошего мнения.",
-        "Сегодня не обычный день, сегодня день, в котором создается наше будущее.",
-        "Чем чаще вы поворачиваетесь к страху лицом, тем меньше у него остается сил.",
-        "Не бойтесь любить! Любовь побеждает и будет побеждать!",
-        "Главное в борьбе друг за друга – верить друг в друга."
-    ]
-    
-    static func getQuoteIndexForToday() -> Int {
-        let calendar = Calendar.current
-        let today = Date()
-        let startDate = calendar.date(from: DateComponents(year: 2020, month: 1, day: 1)) ?? today
-        let daysSinceStart = calendar.dateComponents([.day], from: startDate, to: today).day ?? 0
-        return daysSinceStart % quotes.count
-    }
-}
-
-// Данные цели, которые приложение сохраняет в App Group для виджета
-struct WidgetGoalData: Codable {
-    let goalId: String
-    let title: String
-    let motivation: String
-    let habitNames: [String]
-    let lastUpdateDate: Date
-}
-
-struct WidgetDataService {
-    static func loadWidgetData() -> WidgetGoalData? {
-        let appGroupId = "group.com.risora.widget"
-        print("🔍 Widget: Attempting to load data from App Group: \(appGroupId)")
-        
-        guard let userDefaults = UserDefaults(suiteName: appGroupId) else {
-            print("❌ Widget: Cannot access App Group '\(appGroupId)'")
-            return nil
-        }
-        
-        guard let data = userDefaults.data(forKey: "widgetGoalData") else {
-            print("⚠️ Widget: No data found with key 'widgetGoalData'")
-            return nil
-        }
-        
-        guard let widgetData = try? JSONDecoder().decode(WidgetGoalData.self, from: data) else {
-            print("❌ Widget: Failed to decode widget data")
-            return nil
-        }
-        
-        return widgetData
-    }
-}
-
-struct GoalWidgetEntry: TimelineEntry {
+struct CycleWidgetEntry: TimelineEntry {
     let date: Date
-    let goalTitle: String
-    let goalMotivation: String
-    let habitNames: [String]
-    let quote: String
+    let state: CycleState
+    var unavailable = false
+    var pageSize = 3
+    var selectedPage = 0
 }
-
-struct GoalWidgetProvider: TimelineProvider {
-    func placeholder(in context: Context) -> GoalWidgetEntry {
-        GoalWidgetEntry(
-            date: Date(),
-            goalTitle: "Пример цели",
-            goalMotivation: "Помни зачем ты это делаешь",
-            habitNames: ["Привычка 1", "Привычка 2"],
-            quote: SharedQuotes.quotes[0]
-        )
+struct CycleWidgetProvider: TimelineProvider {
+    var counters = false
+    func placeholder(in context: Context) -> CycleWidgetEntry { CycleWidgetEntry(date: Date(), state: CycleState()) }
+    func getSnapshot(in context: Context, completion: @escaping (CycleWidgetEntry) -> Void) { completion(entry(in: context)) }
+    func getTimeline(in context: Context, completion: @escaping (Timeline<CycleWidgetEntry>) -> Void) {
+        let current = entry(in: context)
+        let midnight = CycleCalendar.adding(1, to: CycleCalendar.day(current.date))
+        let refresh = min(midnight, current.date.addingTimeInterval(1800))
+        completion(Timeline(entries: [current], policy: .after(refresh)))
     }
-
-    func getSnapshot(in context: Context, completion: @escaping (GoalWidgetEntry) -> Void) {
-        completion(loadGoalEntry())
-    }
-
-    func getTimeline(in context: Context, completion: @escaping (Timeline<GoalWidgetEntry>) -> Void) {
-        let entry = loadGoalEntry()
-        let calendar = Calendar.current
-        let today = Date()
-        let tomorrow = calendar.date(byAdding: .day, value: 1, to: today) ?? today
-        let nextUpdate = calendar.startOfDay(for: tomorrow)
-        
-        completion(Timeline(entries: [entry], policy: .after(nextUpdate)))
-    }
-
-    private func loadGoalEntry() -> GoalWidgetEntry {
-        let quoteIndex = SharedQuotes.getQuoteIndexForToday()
-        let quote = SharedQuotes.quotes[quoteIndex]
-        
-        if let widgetData = WidgetDataService.loadWidgetData() {
-            return GoalWidgetEntry(
-                date: Date(),
-                goalTitle: widgetData.title,
-                goalMotivation: widgetData.motivation,
-                habitNames: widgetData.habitNames,
-                quote: quote
-            )
+    private func entry(in context: Context) -> CycleWidgetEntry {
+        let now = Date()
+        let size = context.family == .systemLarge ? 7 : 3
+        do {
+            return CycleWidgetEntry(date: now, state: try CycleStore.shared().read(), pageSize: size,
+                                    selectedPage: TodayPage.read(from: .standard, day: now, size: counters ? -size : size))
         }
-        
-        return GoalWidgetEntry(
-            date: Date(),
-            goalTitle: "Создайте цель",
-            goalMotivation: "Откройте приложение и добавьте цели",
-            habitNames: [],
-            quote: quote
-        )
+        catch { return CycleWidgetEntry(date: Date(), state: CycleState(), unavailable: true) }
     }
 }
+struct TodayWidgetView: View {
+    let entry: CycleWidgetEntry
 
-struct RisoraWidgetEntryView: View {
-    var entry: GoalWidgetProvider.Entry
-    
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(entry.quote)
-                .font(.caption)
-                .fontWeight(.medium)
-                .foregroundColor(.primary)
-                .italic()
-                .lineLimit(2)
-                .multilineTextAlignment(.leading)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(6)
-                .background(Color.primary.opacity(0.05))
-                .cornerRadius(6)
-            
-            Divider()
-                .padding(.vertical, 1)
-            
-            Text(entry.goalTitle)
-                .font(.subheadline)
-                .fontWeight(.bold)
-                .foregroundColor(.blue)
-                .lineLimit(1)
-            
-            Text(entry.goalMotivation)
-                .font(.system(size: 10))
-                .foregroundColor(.secondary)
-                .lineLimit(2)
-            
-            Spacer(minLength: 0)
-            
-            if !entry.habitNames.isEmpty {
-                HStack(spacing: 4) {
-                    Image(systemName: "circle.fill")
-                        .font(.system(size: 5))
-                        .foregroundColor(.blue)
-                    Text(entry.habitNames.prefix(2).joined(separator: ", "))
-                        .font(.system(size: 9))
-                        .foregroundColor(.secondary)
-                        .lineLimit(1)
+        let items = entry.state.todayChecklist(on: entry.date)
+        let page = TodayPage(items: items, size: entry.pageSize, requested: entry.selectedPage)
+        let scheduled = items.filter { $0.due > 0 }
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 6) {
+                Text("Сегодня").font(.headline)
+                if !scheduled.isEmpty {
+                    let done = scheduled.filter(\.done).count
+                    Text("\(done)/\(scheduled.count)")
+                        .font(.caption.bold()).monospacedDigit()
+                        .foregroundStyle(.teal)
+                        .padding(.horizontal, 7).padding(.vertical, 3)
+                        .background(.teal.opacity(0.13), in: Capsule())
+                        .accessibilityLabel("По расписанию выполнено \(done) из \(scheduled.count)")
+                }
+                Spacer(minLength: 0)
+                if page.total > 1 {
+                    arrow(page, forward: false)
+                    Text("\(page.index + 1)/\(page.total)")
+                        .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                        .accessibilityLabel("Страница \(page.index + 1) из \(page.total)")
+                    arrow(page, forward: true)
+                } else {
+                    Text(CycleCalendar.label(entry.date)).font(.caption).foregroundStyle(.secondary)
+                }
+            }
+            .frame(height: entry.pageSize == 3 ? 34 : 40)
+
+            if entry.unavailable || !entry.state.legacyImported {
+                Link("Открыть Risora для загрузки записей", destination: URL(string: "risora://today")!)
+                    .font(.subheadline)
+            } else if items.isEmpty {
+                Text("На сегодня дел нет").font(.subheadline).foregroundStyle(.secondary)
+            } else {
+                ForEach(page.items) { item in
+                    row(item)
+                        .frame(maxHeight: .infinity)
+                        .overlay(alignment: .top) { Divider().opacity(0.55) }
+                }
+                if page.items.count < entry.pageSize {
+                    ForEach(page.items.count..<entry.pageSize, id: \.self) { _ in
+                        Color.clear.frame(maxHeight: .infinity)
+                    }
                 }
             }
         }
-        .padding(10)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .lineLimit(1)
+        .dynamicTypeSize(...DynamicTypeSize.large)
+        .padding(.horizontal, 15).padding(.vertical, 7)
+        .frame(maxHeight: .infinity, alignment: .top)
         .containerBackground(.fill.tertiary, for: .widget)
-        .widgetURL(URL(string: "risora://quote?index=\(SharedQuotes.getQuoteIndexForToday())"))
+        .widgetURL(URL(string: "risora://today"))
+    }
+
+    private func arrow(_ page: TodayPage, forward: Bool) -> some View {
+        let target = (page.index + (forward ? 1 : -1) + page.total) % page.total
+        return Button(intent: ShowTodayPageIntent(day: entry.date, page: target, size: entry.pageSize)) {
+            Image(systemName: forward ? "chevron.right" : "chevron.left")
+                .font(.subheadline.bold()).foregroundStyle(.teal)
+                .frame(width: 38, height: 32)
+                .background(.teal.opacity(0.10), in: RoundedRectangle(cornerRadius: 10))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(forward ? "Следующая страница" : "Предыдущая страница")
+    }
+
+    private func row(_ item: TodayItem) -> some View {
+        HStack(spacing: 0) {
+            Button(intent: CompleteCycleActionIntent(item: item, day: entry.date)) {
+                HStack(spacing: 9) {
+                    Image(systemName: item.done ? "checkmark.circle.fill" : item.count > 0 ? "circle.lefthalf.filled" : "circle")
+                        .font(.system(size: 21, weight: .medium))
+                        .foregroundStyle(item.count > 0 ? Color.teal : Color.secondary)
+                    Text(item.action.name)
+                        .font(.subheadline.weight(.medium)).minimumScaleFactor(0.8)
+                        .foregroundStyle(item.done ? Color.secondary : Color.primary)
+                        .strikethrough(item.done)
+                    Spacer(minLength: 0)
+                    if item.due > 1 || item.count > 1 {
+                        Text("\(item.count)/\(max(1, item.due))")
+                    } else if item.flexible {
+                        Text("\(item.weeklyTotal)/\(item.weeklyGoal) за нед.")
+                    } else if item.due == 0 {
+                        Text("Вне плана")
+                    }
+                }
+                .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("\(item.action.name), \(item.done ? "убрать одно выполнение" : "отметить выполнение")")
+            .accessibilityValue("\(item.count) из \(max(1, item.due)) за день")
+            if item.count > 0 && !item.done {
+                Button(intent: CompleteCycleActionIntent(item: item, day: entry.date, undo: true)) {
+                    Image(systemName: "minus.circle").foregroundStyle(.secondary)
+                        .frame(width: 38).frame(maxHeight: .infinity).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Убрать одно выполнение · \(item.action.name)")
+            }
+        }
     }
 }
 
-struct RisoraWidget: Widget {
-    let kind: String = "RisoraWidget"
-
-    var body: some WidgetConfiguration {
-        StaticConfiguration(kind: kind, provider: GoalWidgetProvider()) { entry in
-            RisoraWidgetEntryView(entry: entry)
+struct CycleSummaryWidgetView: View {
+    let entry: CycleWidgetEntry
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("МОИ 12 НЕДЕЛЬ").font(.caption2).foregroundStyle(.secondary)
+            if entry.unavailable {
+                Text("Открой Risora").font(.headline)
+            } else {
+                Text(entry.state.currentCycle.title(on: entry.date)).font(.headline)
+                ProgressView(value: entry.state.currentCycle.elapsed(on: entry.date)).tint(.teal)
+                Text("до \(CycleCalendar.label(entry.state.currentCycle.lastDay))").font(.caption).foregroundStyle(.secondary)
+                Spacer(minLength: 0)
+                Label("Голосовой итог", systemImage: "mic.fill").font(.caption).foregroundStyle(.teal)
+            }
         }
-        .configurationDisplayName("Цель")
-        .description("Ваша цель, привычки и мотивирующая цитата.")
-        .supportedFamilies([.systemSmall, .systemMedium])
+        .containerBackground(.fill.tertiary, for: .widget)
+        .widgetURL(URL(string: "risora://review"))
+    }
+}
+struct RisoraWidget: Widget {
+    let kind = "RisoraWidget"
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: kind, provider: CycleWidgetProvider()) { TodayWidgetView(entry: $0) }
+            .configurationDisplayName("Сегодня")
+            .description("Отмечай дела и листай список стрелками прямо на экране «Домой».")
+            .supportedFamilies([.systemMedium, .systemLarge])
+            .contentMarginsDisabled()
+    }
+}
+struct TwelveWeeksWidget: Widget {
+    let kind = "TwelveWeeksWidget"
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: kind, provider: CycleWidgetProvider()) { CycleSummaryWidgetView(entry: $0) }
+            .configurationDisplayName("12 недель")
+            .description("Ход цикла и быстрый переход к голосовым итогам.")
+            .supportedFamilies([.systemSmall, .systemMedium])
     }
 }

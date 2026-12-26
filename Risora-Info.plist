@@ -17,5 +17,11 @@
 			</array>
 		</dict>
 	</array>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Микрофон нужен для комментариев после занятий и итогов недели.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Risora распознаёт комментарии и итоги на iPhone, чтобы собрать отчёт за неделю и цикл.</string>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>Risora показывает ваш план из Календаря и позволяет связать события с действиями. Изменения событий сохраняются только после вашего подтверждения.</string>
 </dict>
 </plist>

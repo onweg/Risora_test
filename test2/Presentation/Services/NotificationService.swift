@@ -12,28 +12,7 @@ import UIKit
 class NotificationService {
     static let shared = NotificationService()
     
-    private let notificationPhrases = [
-        "Проверь свои привычки! Не забудь перед сном отметить все что сделал",
-        "Эй, ты там еще живой? Проверь свои привычки перед сном!",
-        "Не ложись спать! Сначала проверь, все ли привычки выполнены!",
-        "Стоп-стоп-стоп! А привычки? Проверь перед сном, а то завтра будет грустно",
-        "Последний шанс! Проверь свои привычки, пока не уснул!",
-        "Не забудь перед сном проверить все привычки! Иначе завтра будете грустные баллы",
-        "Эй, соня! Проверь привычки, пока не поздно!",
-        "23:50 - время чекапа привычек! Не забудь отметить все что сделал!",
-        "Перед сном - проверь привычки! Это важно для твоего прогресса!",
-        "Финальный чек-ин! Проверь все привычки перед сном!",
-        "Не забудь перед сном - проверь свои привычки! А то завтра пожалеешь",
-        "Проверка перед сном обязательна! Не забудь отметить все привычки!",
-        "Стоп! А привычки? Проверь их перед сном, чтобы не потерять баллы!",
-        "Последняя проверка на сегодня! Убедись, что все привычки отмечены!",
-        "Не ложись спать без проверки привычек! Это займет всего минуту!",
-        "Время чекапа! Проверь свои привычки, пока не поздно!",
-        "Перед сном - проверь привычки! Это важно! Не забудь!",
-        "Финальная проверка дня! Отметь все свои привычки!",
-        "Не забудь проверить привычки перед сном! Иначе завтра будет стыдно",
-        "Сон может подождать! Сначала проверь все привычки!"
-    ]
+    private let notificationPhrases = GentlePhrases.all
     
     private init() {}
     
@@ -58,7 +37,7 @@ class NotificationService {
         
         // Создаем уведомление на каждый день в 23:50
         let content = UNMutableNotificationContent()
-        content.title = "Проверь привычки!"
+        content.title = "Минута для себя"
         content.body = getRandomPhrase()
         content.sound = .default
         // Не устанавливаем badge, чтобы не создавать красный кружок на иконке
@@ -66,8 +45,8 @@ class NotificationService {
         
         // Устанавливаем время: 23:50 каждый день
         var dateComponents = DateComponents()
-        dateComponents.hour = 23
-        dateComponents.minute = 50
+        dateComponents.hour = 21
+        dateComponents.minute = 0
         
         let trigger = UNCalendarNotificationTrigger(dateMatching: dateComponents, repeats: true)
         
@@ -99,7 +78,7 @@ class NotificationService {
                 
                 // Создаем новое с обновленной фразой
                 let content = UNMutableNotificationContent()
-                content.title = "Проверь привычки!"
+                content.title = "Минута для себя"
                 content.body = self.getRandomPhrase()
                 content.sound = .default
                 // Не устанавливаем badge, чтобы не создавать красный кружок на иконке
@@ -126,7 +105,7 @@ class NotificationService {
     }
     
     private func getRandomPhrase() -> String {
-        return notificationPhrases.randomElement() ?? "Проверь свои привычки перед сном! 🌙"
+        return notificationPhrases.randomElement() ?? "Можно спокойно отметить сделанное за день."
     }
     
     func checkNotificationStatus(completion: @escaping (Bool) -> Void) {

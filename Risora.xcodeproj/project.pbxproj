@@ -10,6 +10,11 @@
 		2CE251212F252D8200821C7F /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 2CE251202F252D8200821C7F /* WidgetKit.framework */; };
 		2CE251232F252D8200821C7F /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 2CE251222F252D8200821C7F /* SwiftUI.framework */; };
 		2CE251342F252D8400821C7F /* RisoraWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 2CE2511E2F252D8200821C7F /* RisoraWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		5AFA00000000000000000002 /* RisoraSafari.appex */ = {isa = PBXBuildFile; fileRef = 5AFA00000000000000000001; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		5AFA0000000000000000001E /* SafariWebExtensionHandler.swift */ = {isa = PBXBuildFile; fileRef = 5AFA00000000000000000014; };
+		5AFA0000000000000000001F /* manifest.json */ = {isa = PBXBuildFile; fileRef = 5AFA00000000000000000015; };
+		5AFA00000000000000000020 /* background.js */ = {isa = PBXBuildFile; fileRef = 5AFA00000000000000000016; };
+		5AFA00000000000000000021 /* watch.js */ = {isa = PBXBuildFile; fileRef = 5AFA00000000000000000017; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -34,6 +39,7 @@
 			remoteGlobalIDString = 2CE2511D2F252D8200821C7F;
 			remoteInfo = RisoraWidgetExtension;
 		};
+		5AFA00000000000000000004 = {isa = PBXContainerItemProxy; containerPortal = 2CB7D68A2F1140D200A7185E; proxyType = 1; remoteGlobalIDString = 5AFA00000000000000000006; remoteInfo = RisoraSafari; };
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -44,6 +50,7 @@
 			dstSubfolderSpec = 13;
 			files = (
 				2CE251342F252D8400821C7F /* RisoraWidgetExtension.appex in Embed Foundation Extensions */,
+				5AFA00000000000000000002,
 			);
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -60,6 +67,13 @@
 		2CE251222F252D8200821C7F /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
 		2CE2513A2F252E5900821C7F /* Risora.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Risora.entitlements; sourceTree = "<group>"; };
 		2CE2513B2F253ADF00821C7F /* RisoraWidgetExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = RisoraWidgetExtension.entitlements; sourceTree = "<group>"; };
+		5AFA00000000000000000001 /* RisoraSafari.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = RisoraSafari.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		5AFA00000000000000000014 /* SafariWebExtensionHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SafariWebExtensionHandler.swift; sourceTree = "<group>"; };
+		5AFA00000000000000000015 /* manifest.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = manifest.json; sourceTree = "<group>"; };
+		5AFA00000000000000000016 /* background.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = background.js; sourceTree = "<group>"; };
+		5AFA00000000000000000017 /* watch.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = watch.js; sourceTree = "<group>"; };
+		5AFA00000000000000000018 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		5AFA00000000000000000019 /* RisoraSafari.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = RisoraSafari.entitlements; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -73,6 +87,11 @@
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
+        A1B2C3D40000000000000001 /* Shared */ = {
+            isa = PBXFileSystemSynchronizedRootGroup;
+            path = Shared;
+            sourceTree = "<group>";
+        };
 		2CB7D6942F1140D200A7185E /* test2 */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = test2;
@@ -129,13 +148,16 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		5AFA00000000000000000008 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
 		2CB7D6892F1140D200A7185E = {
 			isa = PBXGroup;
 			children = (
+                A1B2C3D40000000000000001 /* Shared */,
 				2CE2513B2F253ADF00821C7F /* RisoraWidgetExtension.entitlements */,
+				5AFA00000000000000000003,
 				2CE2513A2F252E5900821C7F /* Risora.entitlements */,
 				2CE2501D2F11A30600821C7F /* Risora-Info.plist */,
 				2CB7D6942F1140D200A7185E /* test2 */,
@@ -154,6 +176,7 @@
 				2CB7D6A72F1140D400A7185E /* RisoraTests.xctest */,
 				2CB7D6B12F1140D400A7185E /* RisoraUITests.xctest */,
 				2CE2511E2F252D8200821C7F /* RisoraWidgetExtension.appex */,
+				5AFA00000000000000000001,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -167,6 +190,7 @@
 			name = Frameworks;
 			sourceTree = "<group>";
 		};
+		5AFA00000000000000000003 /* RisoraSafari */ = {isa = PBXGroup; children = (5AFA00000000000000000014, 5AFA00000000000000000015, 5AFA00000000000000000016, 5AFA00000000000000000017, 5AFA00000000000000000018, 5AFA00000000000000000019, ); path = RisoraSafari; sourceTree = "<group>"; };
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -183,9 +207,11 @@
 			);
 			dependencies = (
 				2CE251332F252D8400821C7F /* PBXTargetDependency */,
+				5AFA00000000000000000005,
 			);
 			fileSystemSynchronizedGroups = (
 				2CB7D6942F1140D200A7185E /* test2 */,
+                A1B2C3D40000000000000001 /* Shared */,
 			);
 			name = Risora;
 			packageProductDependencies = (
@@ -254,12 +280,25 @@
 			);
 			fileSystemSynchronizedGroups = (
 				2CE251242F252D8200821C7F /* RisoraWidget */,
+                A1B2C3D40000000000000001 /* Shared */,
 			);
 			name = RisoraWidgetExtension;
 			packageProductDependencies = (
 			);
 			productName = RisoraWidgetExtension;
 			productReference = 2CE2511E2F252D8200821C7F /* RisoraWidgetExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		5AFA00000000000000000006 /* RisoraSafari */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5AFA0000000000000000000A;
+			buildPhases = (5AFA00000000000000000007, 5AFA00000000000000000008, 5AFA00000000000000000009, );
+			buildRules = ();
+			dependencies = ();
+			fileSystemSynchronizedGroups = (A1B2C3D40000000000000001 /* Shared */, );
+			name = RisoraSafari;
+			productName = RisoraSafari;
+			productReference = 5AFA00000000000000000001;
 			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
@@ -272,6 +311,14 @@
 				LastSwiftUpdateCheck = 1620;
 				LastUpgradeCheck = 1620;
 				TargetAttributes = {
+					5AFA00000000000000000006 = {
+						CreatedOnToolsVersion = 16.2;
+						DevelopmentTeam = SMPKNPT46X;
+						ProvisioningStyle = Automatic;
+						SystemCapabilities = {
+							com.apple.Keychain = { enabled = 1; };
+						};
+					};
 					2CB7D6912F1140D200A7185E = {
 						CreatedOnToolsVersion = 16.2;
 					};
@@ -306,6 +353,7 @@
 				2CB7D6A62F1140D400A7185E /* RisoraTests */,
 				2CB7D6B02F1140D400A7185E /* RisoraUITests */,
 				2CE2511D2F252D8200821C7F /* RisoraWidgetExtension */,
+				5AFA00000000000000000006,
 			);
 		};
 /* End PBXProject section */
@@ -339,6 +387,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		5AFA00000000000000000009 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (5AFA0000000000000000001F, 5AFA00000000000000000020, 5AFA00000000000000000021, ); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -370,6 +419,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		5AFA00000000000000000007 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (5AFA0000000000000000001E, ); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -388,6 +438,7 @@
 			target = 2CE2511D2F252D8200821C7F /* RisoraWidgetExtension */;
 			targetProxy = 2CE251322F252D8400821C7F /* PBXContainerItemProxy */;
 		};
+		5AFA00000000000000000005 = {isa = PBXTargetDependency; target = 5AFA00000000000000000006; targetProxy = 5AFA00000000000000000004; };
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
@@ -623,7 +674,7 @@
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_TARGET_NAME = test2;
+				TEST_TARGET_NAME = Risora;
 			};
 			name = Debug;
 		};
@@ -640,7 +691,7 @@
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_TARGET_NAME = test2;
+				TEST_TARGET_NAME = Risora;
 			};
 			name = Release;
 		};
@@ -700,6 +751,50 @@
 			};
 			name = Release;
 		};
+		5AFA0000000000000000000B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = RisoraSafari/RisoraSafari.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = SMPKNPT46X;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = RisoraSafari/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Risora Safari";
+				IPHONEOS_DEPLOYMENT_TARGET = 18.2;
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", "@executable_path/../../Frameworks", );
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.onweg.risora.Safari;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		5AFA0000000000000000000C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = RisoraSafari/RisoraSafari.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = SMPKNPT46X;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = RisoraSafari/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Risora Safari";
+				IPHONEOS_DEPLOYMENT_TARGET = 18.2;
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", "@executable_path/../../Frameworks", );
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.onweg.risora.Safari;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -748,6 +843,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		5AFA0000000000000000000A = {isa = XCConfigurationList; buildConfigurations = (5AFA0000000000000000000B, 5AFA0000000000000000000C, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
 /* End XCConfigurationList section */
 	};
 	rootObject = 2CB7D68A2F1140D200A7185E /* Project object */;

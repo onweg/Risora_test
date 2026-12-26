@@ -12,5 +12,7 @@ import SwiftUI
 struct RisoraWidgetBundle: WidgetBundle {
     var body: some Widget {
         RisoraWidget()
+        TwelveWeeksWidget()
+        CounterWidget()
     }
 }

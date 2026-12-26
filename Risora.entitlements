@@ -8,5 +8,10 @@
 		<string>group.com.onweg.risora.RisoraWidget</string>
 		<string>group.com.risora.widget</string>
 	</array>
+	<key>keychain-access-groups</key>
+	<array>
+		<string>$(AppIdentifierPrefix)$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+		<string>$(AppIdentifierPrefix)com.onweg.risora.SafariTime</string>
+	</array>
 </dict>
 </plist>
